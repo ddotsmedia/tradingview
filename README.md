@@ -33,6 +33,20 @@ Checks before every push: `pnpm lint && pnpm typecheck && pnpm test && pnpm buil
 | Health | `GET /api/health` → `{"status":"ok","db":true}` |
 | SEO | `sitemap.xml`, `robots.txt`, per-locale metadata, JSON-LD |
 
+## Phases 2–4 (built)
+
+| Area | Where |
+| --- | --- |
+| Courses → module → lesson → quiz, certificate, verify | `/courses`, `/courses/[n]`, `/courses/[n]/[lesson]`, `/courses/[n]/quiz`, `/certificate/[code]`, `/verify/[code]` |
+| Student dashboard + profile (WhatsApp opt-in) | `/dashboard` |
+| Live schedule + recordings | `/live` |
+| Paper-trading championship | `/championship/trade`, `/championship/leaderboard` |
+| Broker account linking (flag) | `/partners` |
+| Admin | `/admin` overview, lessons, quizzes, live, studies, contests, brokers, users, announcements |
+| Cron | `/api/cron/prices`, `/api/cron/reminders`, `/api/cron/rank` (header `X-Cron-Key`) |
+
+Championship flow (admin → Championship): create month → **open** → users join and trade (needs `FEATURE_CHAMPIONSHIP_JOIN=true` and `TWELVE_KEY` prices) → **frozen** (final ranks + prizes; winners enter PAN/UPI on the trading desk) → mark each prize paid with its UTR → **paid**.
+
 ## Feature flags
 
 The partner-broker section (Exness, Vantage) and the championship **Join** buttons are hidden until the legal review is done. To turn them on, set in the VPS `.env` and redeploy (no code change):

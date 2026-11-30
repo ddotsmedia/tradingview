@@ -25,6 +25,16 @@ Every build happens in GitHub Actions. The VPS only pulls an image and starts th
 5. **First seed** (after the first successful deploy):
    `docker exec traderoute-app node dist/seed.js` — creates the mentor placeholder, default announcements and the admin user from `ADMIN_EMAIL`.
 
+## Cron (host crontab on the VPS, this project only)
+
+```
+* * * * *    curl -fsS -m 50 -H "X-Cron-Key: $CRON_KEY" http://127.0.0.1:APP_PORT/api/cron/prices    >/dev/null
+*/5 * * * *  curl -fsS -m 50 -H "X-Cron-Key: $CRON_KEY" http://127.0.0.1:APP_PORT/api/cron/reminders >/dev/null
+0 */12 * * * curl -fsS -m 120 -H "X-Cron-Key: $CRON_KEY" http://127.0.0.1:APP_PORT/api/cron/rank    >/dev/null
+```
+
+Add with `crontab -e` as the deploy user; replace `$CRON_KEY` and `APP_PORT` with the values from `/opt/traderoute/.env`.
+
 ## Every deploy
 
 `git push origin main` → lint, typecheck, test, build → image `ghcr.io/<owner>/traderoute:<sha>` → `scripts/deploy.sh <sha>` on the VPS:

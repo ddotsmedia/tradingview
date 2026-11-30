@@ -18,5 +18,7 @@ TOKEN RULE: concise commands, minimal output, reuse existing patterns, small dif
 - Never: `pm2 kill`, `docker system prune`, `rm -rf`, `git reset --hard`, `git push --force`.
 - Deploys go through GitHub Actions + `scripts/deploy.sh` only. Verify the real page in a browser after deploy.
 
-## Next phases
-2: course player (11 modules), live sessions, daily analysis admin, WhatsApp reminders. 3: paper-trading championship + payouts. 4: broker referrals (legal gate).
+## Phases (all built)
+1 site + auth + announcements · 2 courses/lessons/quizzes/certificates, live sessions, studies, dashboard, WhatsApp reminders · 3 paper-trading championship (`src/lib/paper*.ts`), leaderboard, KYC, payouts · 4 broker linking + commission CSV import (`FEATURE_BROKERS`).
+Pure rules live in `src/lib/learn.ts`, `paper.ts`, `brokers.ts` and are unit-tested; admin pages under `/[locale]/admin/*` reuse `src/lib/admin.ts` (guard + audit).
+Cron: `/api/cron/prices` (1 min), `/api/cron/reminders` (5 min), `/api/cron/rank` (12 h), header `X-Cron-Key`.
