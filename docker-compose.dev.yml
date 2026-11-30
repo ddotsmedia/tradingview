@@ -1,0 +1,15 @@
+# Local development database only (Windows: Docker Desktop). App runs with `pnpm dev`.
+name: traderoute-dev
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: traderoute
+      POSTGRES_USER: traderoute
+      POSTGRES_PASSWORD: traderoute
+    ports:
+      - "5433:5432"
+    volumes:
+      - traderoute_dev_pg:/var/lib/postgresql/data
+volumes:
+  traderoute_dev_pg:

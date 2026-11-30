@@ -1,0 +1,203 @@
+{
+  "meta": {
+    "title": "Trade Route Malayalam — free gold, forex and crypto trading classes",
+    "description": "Learn gold, forex and crypto trading in Malayalam for free: 11 modules, five live sessions a week and daily market analysis."
+  },
+  "nav": {
+    "courses": "Courses",
+    "markets": "Markets",
+    "championship": "Championship",
+    "about": "About us",
+    "community": "Community",
+    "join": "Join Now",
+    "free": "FREE",
+    "menu": "Open menu",
+    "language": "Language"
+  },
+  "announce": { "cta": "Join free" },
+  "hero": {
+    "promoTag": "FREE",
+    "promo": "Trading Championship · January 2027 · coming soon",
+    "title": "Master <g>Gold</g>, Forex & Crypto Trading",
+    "titleMl": "മലയാളത്തിൽ",
+    "freeTag": "FREE",
+    "free": "Everything is free",
+    "lead": "Go from your first chart to institutional concepts with structured lessons, live sessions and daily market analysis, all taught in Malayalam.",
+    "start": "Start Free Learning",
+    "watch": "Watch Free Classes",
+    "community": "Join Community",
+    "students": "Students",
+    "modules": "Modules",
+    "live": "Live / week",
+    "years": "Years teaching",
+    "photo": "Mentor photo",
+    "liveChip": "LIVE · 8:30 PM · 5 days",
+    "demo": "Demo",
+    "trophy": "$1,000 Championship",
+    "trophySub": "ഉടൻ വരുന്നു →"
+  },
+  "free": {
+    "kicker": "Everything is free",
+    "title": "Free classes, free live sessions, free teaching",
+    "lead": "Every class, live session and lesson at Trade Route is free. Start the beginner roadmap today.",
+    "c1n": "Modules, beginner to advanced", "c1t": "Free classes", "c1p": "Structured lessons from beginner to advanced, with no fees.",
+    "c2n": "Live sessions a week", "c2t": "Free live streaming", "c2p": "Five live sessions a week, with your questions answered live.",
+    "c3n": "Years of teaching, 500+ students", "c3t": "Free teaching", "c3p": "Three years of teaching, shared with every trader for free."
+  },
+  "about": {
+    "kicker": "About Trade Route",
+    "title": "Learn trading in your own language",
+    "p1": "Trade Route is a Malayalam-language school for gold, forex and crypto trading. From the first candle to institutional concepts, structured classes, live market sessions and daily analysis help you follow every step in your own language.",
+    "p2": "Over three years we have taught more than 500 students. Every class, live session and lesson is free. Learn at your own pace and practise with discipline.",
+    "mentorTitle": "Your mentor"
+  },
+  "why": {
+    "kicker": "Why Trade Route",
+    "title": "Everything a serious trader needs, in one place",
+    "tag": "അറിവ്, അച്ചടക്കം, ആത്മവിശ്വാസം. ഇതാണ് ഞങ്ങൾ പഠിപ്പിക്കുന്നത്.",
+    "t1": "500+ trained students", "p1": "Over 3 years of teaching, we have trained 500+ Malayalam traders in discipline, confidence and a professional read of the markets.",
+    "t2": "Live 5 days a week", "p2": "Gold and BTC analysis, market structure, psychology and live execution, every weekday evening at 8:30 PM IST.",
+    "t3": "Beginner to advanced", "p3": "ഘട്ടം ഘട്ടമായുള്ള റോഡ്മാപ്പ്",
+    "t4": "Daily market analysis", "p4": "ഓരോ ദിവസവും ബയസും സെറ്റപ്പുകളും",
+    "t5": "Lifetime learning support", "p5": "Community guidance, course updates and strategy reviews that stay with you.",
+    "beginner": "Beginner", "intermediate": "Intermediate", "advanced": "Advanced"
+  },
+  "courses": {
+    "kicker": "Free curriculum · 11 modules",
+    "title": "Your free trading route, beginner to advanced",
+    "lead": "Eleven modules in order, from your first chart to institutional concepts and trading psychology.",
+    "b": "Beginner", "bTag": "അടിസ്ഥാനം", "bPill": "Modules 1–4",
+    "i": "Intermediate", "iTag": "മാർക്കറ്റിനെ മനസ്സിലാക്കാം", "iPill": "Modules 5–8",
+    "a": "Advanced", "aTag": "പ്രൊഫഷണൽ ട്രേഡർ", "aPill": "Modules 9–11",
+    "m1": "Trading foundations", "m1s": "Markets, brokers, platforms and order types",
+    "m2": "Candlesticks and price action", "m2s": "Reading candles, wicks and momentum",
+    "m3": "Support, resistance and trends", "m3s": "Drawing levels that actually hold",
+    "m4": "Risk and money management", "m4s": "Lot sizing, stop losses, risk per trade",
+    "m5": "Market structure", "m5s": "Highs, lows, BOS and CHoCH",
+    "m6": "Supply and demand zones", "m6s": "Finding where big orders sit",
+    "m7": "Liquidity concepts", "m7s": "Stop hunts, equal highs and sweeps",
+    "m8": "Fair value gaps and order blocks", "m8s": "Institutional entry models",
+    "m9": "Top-down analysis", "m9s": "Daily → H4 → H1 → M15 confluence",
+    "m10": "Session timing", "m10s": "London and New York kill zones in IST",
+    "m11": "Psychology and journaling", "m11s": "Rules, routines and reviewing trades"
+  },
+  "markets": {
+    "kicker": "Live market",
+    "title": "Daily market analysis",
+    "lead": "Gold, BTC, crude oil and forex, with the bias, key levels and the setup we're watching.",
+    "bullish": "Bullish", "bearish": "Bearish", "ranging": "Ranging",
+    "resistance": "Resistance", "support": "Support", "watch": "Watch zone", "rangeHigh": "Range high", "rangeLow": "Range low",
+    "xau": "Buying dips into the H1 FVG after London swept the Asian low.",
+    "btc": "No trade inside the range. Waiting for a sweep of either side.",
+    "oil": "Lower highs on H4. Looking for sells from the premium zone.",
+    "eur": "Break of structure on H1. Waiting for a retest before New York.",
+    "sample": "Sample analysis",
+    "note": "Prices and levels shown for layout. Updated analysis is posted every trading day."
+  },
+  "ribbons": { "pool": "$1,000 prize pool", "winners": "20 winners", "month": "January 2027", "markets": "Gold · Forex · Crypto", "join": "Trading championship", "soon": "Coming soon", "win": "Win exciting prizes" },
+  "champ": {
+    "kicker": "Trading championship",
+    "title": "Trade Route Monthly Trading Championship",
+    "tag": "ട്രേഡ് ചെയ്യൂ. മത്സരിക്കൂ. ജയിക്കൂ.",
+    "sub": "Trade. Compete. Win.",
+    "poolMl": "സമ്മാനത്തുക",
+    "body": "Starts January 2027. 20 winners every month, ranked by percentage return, so small and large accounts compete on equal terms.",
+    "soon": "Registration opens soon",
+    "startsIn": "Starts in", "endsIn": "Ends in", "ended": "Championship ended",
+    "days": "Days", "hours": "Hours", "mins": "Mins", "secs": "Secs",
+    "join": "Join free", "rules": "Read the rules",
+    "board": "Leaderboard", "sample": "Sample",
+    "boardFoot": "Prizes for 6th to 20th place on the full board", "allPrizes": "All prizes →",
+    "pageTitle": "Championship rules and prizes",
+    "pageLead": "The championship starts in January 2027. Registration is not open yet.",
+    "rank": "Rank", "each": "Each", "total": "Total",
+    "r1t": "Ranked by return", "r1p": "Return = (equity − starting balance) ÷ starting balance. Deposits and withdrawals during the month are left out.",
+    "r2t": "Ranking refresh", "r2p": "The board is recalculated every 12 hours. Open trades count at their floating value.",
+    "r3t": "Fair play review", "r3p": "Before payout we check winners for rule breaches, such as account sharing or duplicate entries.",
+    "r4t": "One person, one entry", "r4p": "Each trader can hold one ranked account at a time.",
+    "r5t": "Payout", "r5p": "Prizes are paid after the fair-play review, with identity verification for winners."
+  },
+  "brokers": {
+    "kicker": "Partner brokers",
+    "title": "Trade with brokers we work with",
+    "tag": "ഞങ്ങളുടെ പാർട്ണർ ബ്രോക്കർമാർ",
+    "open": "Open account →",
+    "fxGoldCrypto": "Forex · Gold · Crypto",
+    "fxGoldIdx": "Forex · Gold · Indices",
+    "note": "Trade Route may earn referral commission from partner brokers. Check each broker's terms and regulatory status in your country before you deposit."
+  },
+  "community": {
+    "kicker": "Community",
+    "title": "Join the community",
+    "tag": "നൂറുകണക്കിന് മലയാളി ട്രേഡർമാർക്കൊപ്പം",
+    "waJoin": "Join", "wa": "WhatsApp channel", "waGo": "Follow the channel →",
+    "tg": "Telegram", "tgGo": "Join on Telegram →",
+    "yt": "YouTube", "ytGo": "Watch free classes →",
+    "ig": "Instagram", "igGo": "Follow →"
+  },
+  "faq": {
+    "title": "Questions, answered",
+    "q1": "Are all classes in Malayalam?", "a1": "Yes. Live sessions, recordings and community support are in Malayalam. Trading terms stay in English so you can follow charts and platforms easily.",
+    "q2": "I'm a complete beginner. Where do I start?", "a2": "Start with the beginner modules in the roadmap, then move on to intermediate and advanced as you build confidence. Live sessions and the community help you along the way.",
+    "q3": "What time are the live sessions?", "a3": "Five evenings a week, timed around the London and New York sessions in IST. Recordings are available if you miss one.",
+    "q4": "Do you manage my money or guarantee profits?", "a4": "No. Trade Route never holds client funds, and no one can guarantee trading profits. Everything we share is for education."
+  },
+  "cta": {
+    "kicker": "Start today",
+    "title": "Ready to trade with a plan?",
+    "tag": "ഇന്ന് തന്നെ തുടങ്ങാം",
+    "lead": "Join 500+ Malayalam traders learning, trading and growing together.",
+    "telegram": "Join on Telegram",
+    "roadmap": "See the roadmap"
+  },
+  "risk": {
+    "kicker": "Risk disclosure",
+    "title": "Trade responsibly. Know the risk.",
+    "lead": "Please read this before you trade, open a broker account or join any Trade Route program.",
+    "a1t": "Trade Route is not registered with SEBI",
+    "a1p": "Trade Route Malayalam is not registered with the Securities and Exchange Board of India (SEBI) as an investment adviser, research analyst or stockbroker. Our classes, live sessions, market analysis and community posts are for education only. Nothing we share is investment advice, a recommendation to buy or sell, or a tip.",
+    "a2t": "CFD and leveraged trading carry a high risk of losing money",
+    "a2p": "Gold, forex, crypto and index CFDs are complex leveraged products. A small price move can wipe out your margin, and you can lose all the money you deposit. Only trade with money you can afford to lose.",
+    "g1t": "Leverage risk", "g1p": "Leverage of 1:100 or more magnifies profits and losses alike. Losses can exceed your deposit if your broker does not offer negative balance protection.",
+    "g2t": "Market and gap risk", "g2p": "Prices can jump on news, at the weekly open and in thin markets, so stop losses can fill at a much worse price than you set.",
+    "g3t": "Trading costs", "g3p": "Spreads, commissions and overnight swap fees eat into returns, especially if you trade often or hold positions for days.",
+    "g4t": "Broker risk", "g4p": "With a CFD, the broker is on the other side of your trade. Overseas brokers are not regulated in India, and your money may not be protected if one fails.",
+    "g5t": "Legal position in India", "g5p": "Under FEMA, Indian residents may trade forex only in permitted currency pairs on recognised Indian exchanges. RBI publishes an Alert List of unauthorised forex platforms. Check the rules before you open an overseas account.",
+    "g6t": "Crypto risk", "g6p": "Crypto is highly volatile and unregulated in India. Gains are taxed at 30% with 1% TDS on transfers, and losses cannot be set off against other income.",
+    "g7t": "Contests and cashback", "g7p": "Prizes and cashback can tempt you to overtrade or take bigger risks. Trade Route may earn referral commission from partner brokers.",
+    "g8t": "No guarantees", "g8p": "Past results, leaderboard returns, testimonials and analysis don't predict future returns. No one can guarantee trading profits.",
+    "note": "Your trading decisions are your own responsibility. If you need personal financial advice, speak to a SEBI-registered investment adviser."
+  },
+  "footer": {
+    "about": "Trading education for Malayalam traders. Gold, forex and crypto, from beginner to advanced.",
+    "learn": "Learn", "earn": "Compete", "company": "Company",
+    "courses": "Courses", "markets": "Market analysis", "faq": "FAQ", "championship": "Championship", "brokers": "Partner brokers",
+    "about2": "About us", "community": "Community", "risk": "Risk disclosure", "privacy": "Privacy", "terms": "Terms",
+    "rights": "Trade Route Malayalam. All rights reserved.",
+    "legal": "Not registered with SEBI. Trade Route does not hold client funds and does not provide investment advice."
+  },
+  "fab": { "l1": "Trading Championship", "l2": "January 2027", "l3": "Coming soon", "hide": "Hide championship badge" },
+  "auth": {
+    "title": "Sign in", "lead": "Sign in to save your course progress.",
+    "email": "Email", "sendLink": "Email me a sign-in link", "google": "Continue with Google",
+    "sent": "Check your email for a sign-in link.", "none": "Sign-in is not configured yet. Set Google or email settings in the environment.",
+    "signOut": "Sign out"
+  },
+  "admin": {
+    "title": "Announcements", "lead": "Text for the announcement bar, floating badge and ribbons.",
+    "textEn": "Text (English)", "textMl": "Text (Malayalam)", "link": "Link", "placement": "Placement", "sort": "Order",
+    "add": "Add announcement", "active": "Active", "on": "On", "off": "Off", "toggle": "Toggle", "delete": "Delete", "denied": "Admins only.", "saved": "Saved."
+  },
+  "pages": {
+    "coursesTitle": "Free courses",
+    "marketsTitle": "Market analysis",
+    "faqTitle": "Frequently asked questions",
+    "riskTitle": "Risk disclosure",
+    "privacyTitle": "Privacy policy",
+    "privacyBody": "We collect your name, email, WhatsApp number and district to run your account, track course progress and send session reminders. We do not sell your data. Contact us to delete your account.",
+    "termsTitle": "Terms of use",
+    "termsBody": "Trade Route content is for education only and is not investment advice. You are responsible for your own trading decisions. Championship rules are published on the championship page before registration opens.",
+    "notFound": "Page not found", "notFoundLead": "The page you were looking for does not exist.", "home": "Back to home",
+    "error": "Something went wrong", "retry": "Try again"
+  }
+}
