@@ -21,6 +21,7 @@ export function Header() {
         </Link>
         <nav className={`nav-links${open ? " open" : ""}`} id="navLinks" aria-label="Main">
           <Link href="/courses" aria-current={cur("/courses")} onClick={close}>{t("courses")}<span className="nav-free" aria-hidden="true">{t("free")}</span></Link>
+          <Link href="/live" aria-current={cur("/live")} onClick={close}>{t("live")}</Link>
           <Link href="/markets" aria-current={cur("/markets")} onClick={close}>{t("markets")}</Link>
           <Link href="/championship" aria-current={cur("/championship")} onClick={close}>{t("championship")}</Link>
           <Link href="/about" aria-current={cur("/about")} onClick={close}>{t("about")}</Link>

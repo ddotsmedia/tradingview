@@ -3,6 +3,7 @@ import { Link } from "@/i18n/routing";
 import { flags } from "@/lib/flags";
 import { siteLinks, ext } from "@/lib/site";
 import { getLeadMentor } from "@/lib/data";
+import { latestStudies } from "@/lib/learn-data";
 import { POOL_USD, WINNERS, SAMPLE_BOARD, prizeFor } from "@/lib/championship";
 import { Arrow, Book, Chart, Heart, Instagram, People, Route, Telegram, Trophy, Video, WhatsApp, YouTube } from "@/components/ui/icons";
 import { CandleChart } from "@/components/ui/CandleChart";
@@ -105,7 +106,7 @@ export async function Why() {
   );
 }
 
-export async function Roadmap({ asPage = false }: { asPage?: boolean }) {
+export async function Roadmap({ asPage = false, progress }: { asPage?: boolean; progress?: Record<number, string> }) {
   const t = await getTranslations("courses");
   const stages = [
     { n: 1, k: "b", pill: "lv-b", mods: [1, 2, 3, 4] },
@@ -133,10 +134,10 @@ export async function Roadmap({ asPage = false }: { asPage?: boolean }) {
                 </div>
                 <div className="mods">
                   {s.mods.map((m) => (
-                    <div className="mod" key={m}>
+                    <Link className="mod" key={m} href={`/courses/${m}`}>
                       <i>{String(m).padStart(2, "0")}</i>
-                      <div><b>{t(`m${m}`)}</b><small>{t(`m${m}s`)}</small></div>
-                    </div>
+                      <div><b>{t(`m${m}`)}</b><small>{t(`m${m}s`)}{progress?.[m] && ` · ${progress[m]}`}</small></div>
+                    </Link>
                   ))}
                 </div>
               </div>
@@ -168,8 +169,17 @@ const MARKETS = [
 ] as const;
 
 export async function Markets({ asPage = false }: { asPage?: boolean }) {
-  const t = await getTranslations("markets");
+  const [t, locale, real] = await Promise.all([getTranslations("markets"), getLocale(), latestStudies()]);
   const biasLabel = { bull: t("bullish"), bear: t("bearish"), flat: t("ranging") };
+  const LEVEL_KEYS = ["resistance", "support", "watch", "rangeHigh", "rangeLow"];
+  // Real admin-posted studies replace the sample cards once any exist.
+  const cards = real.length
+    ? real.map((r, i) => {
+        const ch = Number(r.changePct);
+        return { sym: r.symbol, bias: r.bias, px: r.price, ch: `${ch >= 0 ? "+" : "−"}${Math.abs(ch).toFixed(2)}%`, up: ch >= 0, seed: 7 + i * 13, base: 100, vol: 2, drift: r.bias === "bull" ? 0.42 : r.bias === "bear" ? 0.58 : 0.5,
+          lv: r.levels.map((l) => [l.k, l.v] as const), noteText: locale === "ml" ? r.noteMl : r.noteEn };
+      })
+    : MARKETS.map((m) => ({ ...m, noteText: t(m.note) }));
   return (
     <section id="markets">
       <div className="wrap">
@@ -179,17 +189,17 @@ export async function Markets({ asPage = false }: { asPage?: boolean }) {
           <p className="lead">{t("lead")}</p>
         </div>
         <div className="mkts">
-          {MARKETS.map((m) => (
+          {cards.map((m) => (
             <article className="panel mkt" key={m.sym}>
               <div className="mkt-top"><b>{m.sym}</b><span className={`bias ${m.bias}`}>{biasLabel[m.bias]}</span></div>
               <div className="px num">{m.px}<small className={m.up ? "up" : "down"}>{m.ch}</small></div>
               <CandleChart seed={m.seed} base={m.base} vol={m.vol} drift={m.drift} grid last />
-              <div className="lv num">{m.lv.map(([k, v]) => <div key={k}><span>{t(k)}</span><b>{v}</b></div>)}</div>
-              <p>{t(m.note)}</p>
+              <div className="lv num">{m.lv.map(([k, v]) => <div key={k}><span>{LEVEL_KEYS.includes(k) ? t(k) : k}</span><b>{v}</b></div>)}</div>
+              <p>{m.noteText}</p>
             </article>
           ))}
         </div>
-        <p className="mkt-note"><span className="sample">{t("sample")}</span> <span>{t("note")}</span></p>
+        {!real.length && <p className="mkt-note"><span className="sample">{t("sample")}</span> <span>{t("note")}</span></p>}
       </div>
     </section>
   );
@@ -218,7 +228,7 @@ export async function Championship() {
             <Countdown />
             {f.championshipJoin ? (
               <div className="cta-row" style={{ marginTop: 4 }}>
-                <Link href="/championship" className="btn btn-gold">{t("join")}<Arrow /></Link>
+                <Link href="/championship/trade" className="btn btn-gold">{t("join")}<Arrow /></Link>
                 <Link href="/championship#rules" className="btn btn-line">{t("rules")}</Link>
               </div>
             ) : (
@@ -238,7 +248,7 @@ export async function Championship() {
                 <span className="pz num">{usd(prizeFor(i + 1))}</span>
               </div>
             ))}
-            <div className="board-foot"><span>{t("boardFoot")}</span><Link href="/championship#prizes">{t("allPrizes")}</Link></div>
+            <div className="board-foot"><span>{t("boardFoot")}</span><Link href="/championship/leaderboard">{t("allPrizes")}</Link></div>
           </div>
         </div>
         <p className="note" style={{ textAlign: "center" }}>{WINNERS} winners · {usd(POOL_USD)}</p>

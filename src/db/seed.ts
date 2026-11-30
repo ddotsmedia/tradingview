@@ -20,7 +20,23 @@ async function main() {
     ]);
   }
 
-  const adminEmail = process.env.ADMIN_EMAIL?.toLowerCase();
+  // Phase 2: 3 courses, 11 modules (titles live in messages courses.mN)
+  if ((await db.select().from(s.courses).limit(1)).length === 0) {
+    const cs = await db.insert(s.courses).values([
+      { slug: "beginner", level: "beginner", sort: 1 },
+      { slug: "intermediate", level: "intermediate", sort: 2 },
+      { slug: "advanced", level: "advanced", sort: 3 },
+    ]).returning();
+    const byLevel = (n: number) => cs[n <= 4 ? 0 : n <= 8 ? 1 : 2].id;
+    await db.insert(s.modules).values(Array.from({ length: 11 }, (_, i) => ({ number: i + 1, courseId: byLevel(i + 1) })));
+  }
+
+  // Phase 3: January 2027 contest in draft (admin opens it)
+  if ((await db.select().from(s.contests).limit(1)).length === 0) {
+    await db.insert(s.contests).values({ month: "2027-01", startAt: new Date(Date.UTC(2026, 11, 31, 18, 30)), endAt: new Date(Date.UTC(2027, 0, 31, 18, 30)) });
+  }
+
+  const adminEmail =process.env.ADMIN_EMAIL?.toLowerCase();
   if (adminEmail) {
     const found = await db.select().from(s.users).where(eq(s.users.email, adminEmail));
     if (found.length) await db.update(s.users).set({ role: "admin" }).where(eq(s.users.email, adminEmail));
