@@ -19,11 +19,14 @@ Every build happens in GitHub Actions. The VPS only pulls an image and starts th
    - `nginx -t` must pass **before** `systemctl reload nginx`.
    - `certbot --nginx -d DOMAIN -d www.DOMAIN` (this domain only).
 4. **GitHub**
-   - Secrets: `VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY`, `VPS_PORT`, `GHCR_READ_TOKEN` (a PAT with `read:packages`).
+   - Secrets: `VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY`, `VPS_PORT` (image pull uses the job's own GITHUB_TOKEN; no PAT).
    - Environment: `production`.
    - Variable: `DEPLOY_ENABLED=true` (deploys are skipped until this exists).
 5. **First seed** (after the first successful deploy):
    `docker exec traderoute-app node dist/seed.js` — creates the mentor placeholder, default announcements and the admin user from `ADMIN_EMAIL`.
+
+## No domain yet?
+Skip step 3 (nginx/certbot). Set `SITE_URL=http://127.0.0.1:APP_PORT` and check the site through an SSH tunnel: `ssh -N -L APP_PORT:127.0.0.1:APP_PORT user@host`, then open http://127.0.0.1:APP_PORT/en. Add nginx + certbot and change SITE_URL when the domain is ready.
 
 ## Cron (host crontab on the VPS, this project only)
 
