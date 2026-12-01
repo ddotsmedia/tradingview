@@ -4,6 +4,8 @@ import { Pool } from "pg";
 import { eq } from "drizzle-orm";
 import * as s from "./schema";
 
+try { process.loadEnvFile(); } catch {} // local .env; absent in Docker
+
 async function main() {
   const pool = new Pool({ connectionString: process.env.DATABASE_URL });
   const db = drizzle(pool, { schema: s });

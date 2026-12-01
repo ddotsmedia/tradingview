@@ -10,7 +10,7 @@ Stack: Next.js 15 (App Router) · TypeScript · next-intl (`/en`, `/ml`) · Driz
 
 ```powershell
 pnpm install
-docker compose -f docker-compose.dev.yml up -d   # Postgres on localhost:5433
+docker compose -f docker-compose.dev.yml up -d   # Postgres on localhost:5433 (set DEV_DB_PORT=5434 if taken, and match DATABASE_URL)
 copy .env.example .env                           # then set AUTH_SECRET (and ADMIN_EMAIL)
 pnpm db:migrate
 pnpm db:seed
