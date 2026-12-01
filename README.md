@@ -61,3 +61,8 @@ BROKER_VANTAGE_URL=https://...
 ## Deploy
 
 See `docs/DEPLOY.md`. Deploys run only when the repo variable `DEPLOY_ENABLED=true` is set.
+
+## Local production run (Docker)
+`copy deploy\local.env.example deploy\local.env` (edit secrets), then
+`docker compose -p traderoute-local --env-file deploy/local.env -f docker-compose.yml -f docker-compose.local.yml up -d --build`
+→ http://localhost:3080 · first time: `docker exec traderoute-local-app node dist/seed.js`

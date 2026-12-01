@@ -1,0 +1,15 @@
+# Local production run (Windows Docker Desktop). Layered on docker-compose.yml:
+#   docker compose -p traderoute-local --env-file deploy/local.env -f docker-compose.yml -f docker-compose.local.yml up -d --build
+# Separate project name → own containers, network and volume; nothing shared with the dev DB or other projects.
+services:
+  app:
+    build: .
+    image: traderoute:local
+    container_name: traderoute-local-app
+    env_file: !override [deploy/local.env]
+    environment:
+      SITE_URL: http://localhost:${APP_PORT}
+      AUTH_URL: http://localhost:${APP_PORT}
+      AUTH_TRUST_HOST: "true"
+  db:
+    container_name: traderoute-local-db
