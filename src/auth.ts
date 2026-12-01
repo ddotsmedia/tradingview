@@ -31,9 +31,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth(() => ({
   pages: { signIn: "/en/login", verifyRequest: "/en/login?sent=1" },
   callbacks: {
     session({ session, user }) {
-      session.user.id = user.id;
-      session.user.role = (user as unknown as { role?: "student" | "mentor" | "admin" }).role ?? "student";
-      return session;
+      const role = (user as unknown as { role?: "student" | "mentor" | "admin" }).role ?? "student";
+      // expose only safe fields (adapter session otherwise leaks token, phone, etc.)
+      return { expires: session.expires, user: { id: user.id, name: user.name, email: user.email, image: user.image, role } } as typeof session;
     },
   },
 }));

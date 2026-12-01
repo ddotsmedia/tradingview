@@ -18,9 +18,9 @@
     "@auth/drizzle-adapter": "^1.11.3",
     "drizzle-orm": "^0.45.4",
     "next": "^15.5.29",
-    "next-auth": "5.0.0-beta.29",
+    "next-auth": "5.0.0-beta.32",
     "next-intl": "^4.16.2",
-    "nodemailer": "^6.10.1",
+    "nodemailer": "^10.6.2",
     "pg": "^8.23.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -46,7 +46,15 @@
       "esbuild",
       "sharp",
       "unrs-resolver"
-    ]
+    ],
+    "overrides": {
+      "postcss": "^8.5.34"
+    },
+    "peerDependencyRules": {
+      "allowedVersions": {
+        "nodemailer": "10"
+      }
+    }
   },
   "packageManager": "pnpm@10.28.0"
 }
