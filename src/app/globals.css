@@ -332,7 +332,7 @@ html[lang="ml"] .fc-num small{font-family:var(--ml);font-size:14px;letter-spacin
 .risk-grid p{color:var(--muted);font-size:14px}
 
 /* Footer */
-.foot{border-top:1px solid var(--line);padding-block:56px 32px;color:var(--muted);font-size:14px}
+.foot{border-top:1px solid var(--line);padding-block:56px 110px;color:var(--muted);font-size:14px}
 .foot-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:32px}
 .foot h4{color:var(--fg);font-family:var(--display);font-size:15px;margin-bottom:12px}
 .foot-grid a{display:block;padding:4px 0}
