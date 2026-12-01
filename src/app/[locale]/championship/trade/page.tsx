@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { metaTitle } from "@/lib/meta";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/routing";
 import { flags } from "@/lib/flags";
@@ -9,7 +9,7 @@ import { KycForm, OrderForm } from "@/components/learn/TradeForms";
 import { closeOrder, joinContest } from "../actions";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Trading desk", robots: { index: false } };
+export const generateMetadata = metaTitle("trade", { robots: { index: false } });
 
 const usd = (v: number) => v.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 2 });
 

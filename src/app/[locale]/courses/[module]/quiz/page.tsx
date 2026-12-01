@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { metaTitle } from "@/lib/meta";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/routing";
@@ -7,7 +7,7 @@ import { getModule } from "@/lib/learn-data";
 import { QuizForm } from "@/components/learn/QuizForm";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Quiz" };
+export const generateMetadata = metaTitle("quiz");
 
 export default async function QuizPage({ params }: { params: Promise<{ locale: string; module: string }> }) {
   const { locale, module } = await params;

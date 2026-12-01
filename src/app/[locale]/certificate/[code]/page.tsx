@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { metaTitle } from "@/lib/meta";
 import { eq } from "drizzle-orm";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { db } from "@/db";
@@ -7,7 +7,7 @@ import { BrandMark } from "@/components/ui/icons";
 import { PrintButton } from "@/components/learn/PrintButton";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Certificate", robots: { index: false } };
+export const generateMetadata = metaTitle("certificate", { robots: { index: false } });
 
 // Public, printable certificate; doubles as the verification page (/verify/<code> redirects here).
 export default async function Certificate({ params }: { params: Promise<{ locale: string; code: string }> }) {

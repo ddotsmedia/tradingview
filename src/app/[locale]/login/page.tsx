@@ -1,10 +1,10 @@
-import type { Metadata } from "next";
+import { metaTitle } from "@/lib/meta";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { auth, signIn, signOut } from "@/auth";
 import { Link } from "@/i18n/routing";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Sign in", robots: { index: false } };
+export const generateMetadata = metaTitle("login", { robots: { index: false } });
 
 export default async function Login({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ sent?: string }> }) {
   const { locale } = await params;

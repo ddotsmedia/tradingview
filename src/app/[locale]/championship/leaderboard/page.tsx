@@ -1,10 +1,10 @@
-import type { Metadata } from "next";
+import { metaTitle } from "@/lib/meta";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/routing";
 import { latestContest, leaderboard, mask } from "@/lib/paper-data";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Leaderboard" };
+export const generateMetadata = metaTitle("leaderboard");
 
 export default async function Leaderboard({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;

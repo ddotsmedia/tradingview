@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { metaTitle } from "@/lib/meta";
 import { eq } from "drizzle-orm";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link, redirect } from "@/i18n/routing";
@@ -10,7 +10,7 @@ import { fmtIst } from "@/lib/learn";
 import { saveProfile } from "./actions";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "My learning", robots: { index: false } };
+export const generateMetadata = metaTitle("dashboard", { robots: { index: false } });
 
 export default async function Dashboard({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ saved?: string }> }) {
   const { locale } = await params;

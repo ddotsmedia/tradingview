@@ -1,7 +1,15 @@
 {
   "meta": {
     "title": "Trade Route Malayalam — free gold, forex and crypto trading classes",
-    "description": "Learn gold, forex and crypto trading in Malayalam for free: 11 modules, five live sessions a week and daily market analysis."
+    "description": "Learn gold, forex and crypto trading in Malayalam for free: 11 modules, five live sessions a week and daily market analysis.",
+    "trade": "Trading desk",
+    "leaderboard": "Leaderboard",
+    "certificate": "Certificate",
+    "quiz": "Quiz",
+    "lesson": "Lesson",
+    "login": "Sign in",
+    "partners": "Partner brokers",
+    "dashboard": "My learning"
   },
   "nav": {
     "courses": "Courses",

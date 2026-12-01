@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { metaTitle } from "@/lib/meta";
 import { notFound } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -11,7 +11,7 @@ import { Brokers } from "@/components/home/Sections";
 import { linkAccount } from "./actions";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Partner brokers" };
+export const generateMetadata = metaTitle("partners");
 
 // Whole page exists only when FEATURE_BROKERS=true (legal gate).
 export default async function Partners({ params }: { params: Promise<{ locale: string }> }) {

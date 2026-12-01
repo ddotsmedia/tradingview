@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { metaTitle } from "@/lib/meta";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/routing";
@@ -8,7 +8,7 @@ import { videoEmbedUrl } from "@/lib/learn";
 import { markLessonDone } from "../../actions";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Lesson" };
+export const generateMetadata = metaTitle("lesson");
 
 export default async function LessonPage({ params }: { params: Promise<{ locale: string; module: string; lesson: string }> }) {
   const { locale, module, lesson } = await params;
