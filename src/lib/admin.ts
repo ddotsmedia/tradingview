@@ -14,7 +14,7 @@ export async function adminId() {
 // Page guard: redirects non-admins to sign-in.
 export async function adminPage(locale: string) {
   const s = await requireAdmin().catch(() => null);
-  if (!s) redirect({ href: "/login", locale });
+  if (!s) redirect({ href: "/login", locale }); // login page links to /staff when enabled
 }
 
 export async function audit(actorId: string, action: string, entity: string, entityId?: string | number, data?: unknown) {

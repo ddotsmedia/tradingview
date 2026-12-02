@@ -2,6 +2,7 @@ import { metaTitle } from "@/lib/meta";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { auth, signIn, signOut } from "@/auth";
 import { Link } from "@/i18n/routing";
+import { staffConfig } from "@/lib/staff-auth";
 
 export const dynamic = "force-dynamic";
 export const generateMetadata = metaTitle("login", { robots: { index: false } });
@@ -43,6 +44,7 @@ export default async function Login({ params, searchParams }: { params: Promise<
                 <button className="btn btn-line">{t("google")}</button>
               </form>
             )}
+            {staffConfig().enabled && <p style={{ marginTop: 32, fontSize: 14 }}><Link href="/staff">Staff sign-in →</Link></p>}
           </>
         )}
       </div>
