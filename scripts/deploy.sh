@@ -22,7 +22,7 @@ fi
 # Snapshot status codes of every other site (list maintained in other-sites.txt, one domain per line)
 : > /tmp/tr_before.txt
 if [ -f other-sites.txt ]; then
-  while read -r d; do [ -z "$d" ] && continue; printf '%s %s\n' "$d" "$(curl -s -o /dev/null -m 10 -w '%{http_code}' "https://$d")" >> /tmp/tr_before.txt; done < other-sites.txt
+  while read -r d; do [ -z "$d" ] && continue; printf '%s %s\n' "$d" "$(curl -s -o /dev/null -m 10 -w '%{http_code}' "https://$d" || true)" >> /tmp/tr_before.txt; done < other-sites.txt
 fi
 
 # ---------- 2. Pull and start (this project only) ----------
@@ -53,7 +53,7 @@ echo "healthy on $TAG"
 # ---------- 4. Verify other sites are unchanged ----------
 fail=0
 while read -r d before; do
-  after=$(curl -s -o /dev/null -m 10 -w '%{http_code}' "https://$d")
+  after=$(curl -s -o /dev/null -m 10 -w '%{http_code}' "https://$d" || true) # curl exits non-zero on TLS/DNS errors; don't abort under set -e
   if [ "$before" != "$after" ]; then echo "CHANGED: $d $before -> $after"; fail=1; else echo "same: $d $after"; fi
 done < /tmp/tr_before.txt
 [ "$fail" -eq 0 ] || { echo "WARNING: another site changed status during deploy — investigate before next deploy"; exit 1; }
