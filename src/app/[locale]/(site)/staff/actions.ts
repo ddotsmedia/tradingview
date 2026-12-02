@@ -6,6 +6,7 @@ import { db } from "@/db";
 import { sessions, users } from "@/db/schema";
 import { redirect } from "@/i18n/routing";
 import { audit } from "@/lib/admin";
+import { getSettings } from "@/lib/settings";
 import { checkStaff, clearFails, locked, recordFail, staffConfig } from "@/lib/staff-auth";
 
 const DAYS = 7;
@@ -17,7 +18,8 @@ export async function staffSignIn(_: string | null, fd: FormData): Promise<strin
   if (!staffConfig().enabled) return "Staff sign-in is not enabled.";
   if (locked(ip)) return "Too many attempts. Try again in 15 minutes.";
   const email = String(fd.get("email") ?? "");
-  if (!checkStaff(email, String(fd.get("password") ?? ""))) {
+  const stored = (await getSettings()).get("staff.pw"); // set via Admin → Settings; overrides ADMIN_PASSWORD
+  if (!checkStaff(email, String(fd.get("password") ?? ""), process.env, stored)) {
     recordFail(ip);
     await new Promise((r) => setTimeout(r, 600)); // slow down guessing
     return "Wrong email or password.";

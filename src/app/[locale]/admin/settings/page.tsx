@@ -6,6 +6,8 @@ import { flags } from "@/lib/flags";
 import { getSettings } from "@/lib/settings";
 import { AdminHead, Pill } from "@/components/admin/ui";
 import { saveLinks } from "./actions";
+import { PasswordForm } from "@/components/admin/PasswordForm";
+import { staffConfig } from "@/lib/staff-auth";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Admin · Settings", robots: { index: false } };
@@ -30,6 +32,8 @@ export default async function AdminSettings({ params }: { params: Promise<{ loca
         ))}
         <button className="btn btn-gold btn-sm full" style={{ justifySelf: "start" }}>Save links</button>
       </form>
+
+      {staffConfig().enabled && <div style={{ marginTop: 16 }}><PasswordForm /></div>}
 
       <div className="panel adm-card" style={{ marginTop: 16 }}>
         <h2>Feature flags (read-only)</h2>

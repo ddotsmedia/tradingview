@@ -1,4 +1,4 @@
-import { createHash, timingSafeEqual } from "node:crypto";
+import { createHash, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 
 // Staff password sign-in (admin bootstrap without email/Google). Pure helpers — tested in tests/staff.test.ts.
 export const MIN_PW = 12;
@@ -13,11 +13,22 @@ const h = (s: string) => createHash("sha256").update(s).digest();
 // Constant-time compare (hashing first equalises lengths).
 export const same = (a: string, b: string) => timingSafeEqual(h(a), h(b));
 
-export function checkStaff(email: string, pw: string, env: NodeJS.ProcessEnv = process.env) {
+// Password changed in Admin → Settings is stored as a scrypt hash ("scrypt$salt$hash") and replaces ADMIN_PASSWORD.
+export function hashPw(pw: string) {
+  const salt = randomBytes(16).toString("hex");
+  return `scrypt$${salt}$${scryptSync(pw, salt, 32).toString("hex")}`;
+}
+export function verifyHash(pw: string, stored: string) {
+  const [alg, salt, hex] = stored.split("$");
+  if (alg !== "scrypt" || !salt || !hex) return false;
+  return timingSafeEqual(scryptSync(pw, salt, 32), Buffer.from(hex, "hex"));
+}
+
+export function checkStaff(email: string, pw: string, env: NodeJS.ProcessEnv = process.env, storedHash?: string | null) {
   const c = staffConfig(env);
   if (!c.enabled) return false;
   const okEmail = same(email.trim().toLowerCase(), c.email);
-  const okPw = same(pw, c.pw);
+  const okPw = storedHash ? verifyHash(pw, storedHash) : same(pw, c.pw);
   return okEmail && okPw;
 }
 
