@@ -44,6 +44,14 @@ export async function Footer() {
           <span>© {new Date().getFullYear()} {t("rights")}</span>
           <span>{t("legal")}</span>
         </div>
+        <div className="credit-row">
+          {/* agency credit badge */}
+          <a className="credit" href="https://ddotsmedia.com" target="_blank" rel="noopener">
+            <span className="credit-logo" aria-hidden>D</span>
+            <span className="credit-text"><small>{t("builtBy")}</small><b>Ddotsmedia Technologies LLC</b></span>
+            <span className="credit-arrow" aria-hidden>↗</span>
+          </a>
+        </div>
       </div>
     </footer>
   );
