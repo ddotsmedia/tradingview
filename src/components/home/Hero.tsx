@@ -8,7 +8,7 @@ import { HeroChart } from "@/components/ui/HeroChart";
 
 export async function Hero() {
   const [t, locale, mentor] = await Promise.all([getTranslations("hero"), getLocale(), getLeadMentor()]);
-  const links = siteLinks();
+  const links = await siteLinks();
   return (
     <section className="hero">
       <div className="hero-bg" aria-hidden="true" />

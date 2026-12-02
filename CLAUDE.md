@@ -20,5 +20,5 @@ TOKEN RULE: concise commands, minimal output, reuse existing patterns, small dif
 
 ## Phases (all built)
 1 site + auth + announcements · 2 courses/lessons/quizzes/certificates, live sessions, studies, dashboard, WhatsApp reminders · 3 paper-trading championship (`src/lib/paper*.ts`), leaderboard, KYC, payouts · 4 broker linking + commission CSV import (`FEATURE_BROKERS`).
-Pure rules live in `src/lib/learn.ts`, `paper.ts`, `brokers.ts` and are unit-tested; admin pages under `/[locale]/admin/*` reuse `src/lib/admin.ts` (guard + audit).
+Pure rules live in `src/lib/learn.ts`, `paper.ts`, `brokers.ts` and are unit-tested; admin pages under `/[locale]/admin/*` reuse `src/lib/admin.ts` (guard + audit), UI kit `src/components/admin/ui.tsx`, pure helpers `src/lib/admin-utils.ts` (tested). Settings table = admin-editable links (env fallback). CSV exports: `/api/admin/export/{users,entries,certificates}`.
 Cron: `/api/cron/prices` (1 min), `/api/cron/reminders` (5 min), `/api/cron/rank` (12 h), header `X-Cron-Key`.

@@ -42,8 +42,11 @@ export async function saveQuestion(fd: FormData) {
   const ml = str(fd, "optionsMl").split("\n").map((s) => s.trim()).filter(Boolean);
   if (en.length < 2 || en.length !== ml.length) throw new Error("Give 2+ options, same count in EN and ML");
   const answerIdx = z.coerce.number().int().min(1).max(en.length).parse(fd.get("answer")) - 1;
-  await db().insert(quizQuestions).values({ moduleId: m.id, sort: Number(fd.get("sort") || 0), qEn: str(fd, "qEn"), qMl: str(fd, "qMl"), options: en.map((e, i) => ({ en: e, ml: ml[i] })), answerIdx });
-  await audit(a, "create", "quiz_question", undefined, { module: n });
+  const v = { moduleId: m.id, sort: Number(fd.get("sort") || 0), qEn: z.string().min(2).parse(str(fd, "qEn")), qMl: z.string().min(2).parse(str(fd, "qMl")), options: en.map((e, i) => ({ en: e, ml: ml[i] })), answerIdx };
+  const editId = Number(fd.get("id") || 0);
+  if (editId) await db().update(quizQuestions).set(v).where(eq(quizQuestions.id, editId));
+  else await db().insert(quizQuestions).values(v);
+  await audit(a, editId ? "update" : "create", "quiz_question", editId || undefined, { module: n });
 }
 
 export async function deleteQuestion(fd: FormData) {
@@ -94,12 +97,22 @@ export async function deleteSession(fd: FormData) {
 export async function saveStudy(fd: FormData) {
   const a = await adminId();
   const levels = ["resistance", "support", "watch"].map((k) => ({ k, v: str(fd, k) })).filter((l) => l.v);
-  await db().insert(studies).values({
+  const editId = Number(fd.get("id") || 0);
+  const v = {
     symbol: z.string().min(2).max(12).parse(str(fd, "symbol").toUpperCase()), bias: z.enum(["bull", "bear", "flat"]).parse(fd.get("bias")),
     price: z.string().min(1).parse(str(fd, "price")), changePct: String(z.coerce.number().parse(fd.get("changePct") || 0)),
     levels, noteEn: z.string().min(2).parse(str(fd, "noteEn")), noteMl: z.string().min(2).parse(str(fd, "noteMl")),
-  });
-  await audit(a, "create", "study");
+  };
+  if (editId) await db().update(studies).set(v).where(eq(studies.id, editId));
+  else await db().insert(studies).values(v);
+  await audit(a, editId ? "update" : "create", "study", editId || undefined, { symbol: v.symbol });
+}
+
+export async function deleteStudy(fd: FormData) {
+  const a = await adminId();
+  const i = id(fd);
+  await db().delete(studies).where(eq(studies.id, i));
+  await audit(a, "delete", "study", i);
 }
 
 export async function toggleStudy(fd: FormData) {

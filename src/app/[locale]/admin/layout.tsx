@@ -1,19 +1,20 @@
 import type { ReactNode } from "react";
-import { Link } from "@/i18n/routing";
+import { AdminNav, type NavGroup } from "@/components/admin/AdminNav";
+import { flags } from "@/lib/flags";
 
-const LINKS = [
-  ["/admin", "Overview"], ["/admin/announcements", "Announcements"], ["/admin/lessons", "Lessons"], ["/admin/quizzes", "Quizzes"],
-  ["/admin/live", "Live sessions"], ["/admin/studies", "Market studies"], ["/admin/contests", "Championship"], ["/admin/brokers", "Brokers"], ["/admin/users", "Users"],
-] as const;
-
-// Admin nav (English only; admins are staff). Each page checks the admin role itself.
+// Admin shell (English only; admins are staff). Each page still checks the admin role itself.
 export default function AdminLayout({ children }: { children: ReactNode }) {
+  const groups: NavGroup[] = [
+    ["Overview", [["/admin", "Dashboard"]]],
+    ["Learning", [["/admin/lessons", "Lessons"], ["/admin/quizzes", "Quizzes"], ["/admin/live", "Live sessions"], ["/admin/studies", "Market studies"], ["/admin/certificates", "Certificates"]]],
+    ["People", [["/admin/users", "Users"], ["/admin/mentors", "Mentors"], ["/admin/announcements", "Announcements"]]],
+    ["Championship", [["/admin/contests", "Contests"], ...(flags().brokers ? [["/admin/brokers", "Brokers"] as const] : [])]],
+    ["System", [["/admin/settings", "Settings"], ["/admin/audit", "Audit log"], ["/admin/system", "System health"]]],
+  ];
   return (
-    <>
-      <nav className="wrap" aria-label="Admin" style={{ display: "flex", gap: 6, flexWrap: "wrap", paddingTop: 24 }}>
-        {LINKS.map(([href, label]) => <Link key={href} href={href} className="btn btn-line btn-sm">{label}</Link>)}
-      </nav>
-      {children}
-    </>
+    <div className="wrap adm">
+      <aside><p className="adm-brand">Admin</p><AdminNav groups={groups} /></aside>
+      <div className="adm-main">{children}</div>
+    </div>
   );
 }

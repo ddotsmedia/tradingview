@@ -261,7 +261,7 @@ export async function Championship() {
 export async function Brokers() {
   if (!flags().brokers) return null;
   const t = await getTranslations("brokers");
-  const l = siteLinks();
+  const l = await siteLinks();
   const list = [
     { mark: "Ex", name: "Exness", sub: t("fxGoldCrypto"), href: l.exness },
     { mark: "V", name: "Vantage", sub: t("fxGoldIdx"), href: l.vantage },
@@ -290,7 +290,7 @@ export async function Brokers() {
 
 export async function Community() {
   const t = await getTranslations("community");
-  const l = siteLinks();
+  const l = await siteLinks();
   return (
     <section id="community" style={{ paddingTop: 0 }}>
       <div className="wrap">
@@ -326,7 +326,7 @@ export async function Faq({ asPage = false }: { asPage?: boolean }) {
 
 export async function Cta() {
   const t = await getTranslations("cta");
-  const l = siteLinks();
+  const l = await siteLinks();
   return (
     <section id="join" style={{ paddingTop: 0 }}>
       <div className="wrap">

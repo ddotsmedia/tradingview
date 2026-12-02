@@ -15,6 +15,13 @@
       "when": 1796069486340,
       "tag": "0001_phases_2_4",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796200150575,
+      "tag": "0002_admin_panel",
+      "breakpoints": true
     }
   ]
 }

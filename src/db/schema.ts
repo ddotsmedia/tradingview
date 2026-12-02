@@ -15,6 +15,7 @@ export const users = pgTable("users", {
   locale: text("locale").notNull().default("ml"),
   whatsappOptIn: boolean("whatsapp_opt_in").notNull().default(false),
   role: roleEnum("role").notNull().default("student"),
+  disabledAt: timestamp("disabled_at", { mode: "date" }), // set = suspended (sign-in blocked)
   createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
 });
 
@@ -268,3 +269,10 @@ export const commissionReports = pgTable("commission_reports", {
 
 export type Announcement = typeof announcements.$inferSelect;
 export type Mentor = typeof mentors.$inferSelect;
+
+// ---- Admin-editable site settings (key/value; env is the fallback) ----
+export const settings = pgTable("settings", {
+  key: text("key").primaryKey(),
+  value: text("value").notNull(),
+  updatedAt: timestamp("updated_at", { mode: "date" }).notNull().defaultNow(),
+});

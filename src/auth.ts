@@ -30,6 +30,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth(() => ({
   trustHost: true,
   pages: { signIn: "/en/login", verifyRequest: "/en/login?sent=1" },
   callbacks: {
+    // suspended users cannot sign in (existing sessions are deleted on suspend)
+    signIn({ user }) {
+      return !(user as unknown as { disabledAt?: Date | null }).disabledAt;
+    },
     session({ session, user }) {
       const role = (user as unknown as { role?: "student" | "mentor" | "admin" }).role ?? "student";
       // expose only safe fields (adapter session otherwise leaks token, phone, etc.)

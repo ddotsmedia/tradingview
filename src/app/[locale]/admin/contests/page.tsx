@@ -3,6 +3,7 @@ import { asc, desc, eq } from "drizzle-orm";
 import { setRequestLocale } from "next-intl/server";
 import { db } from "@/db";
 import { contestEntries, contests, users } from "@/db/schema";
+import { ExportLink } from "@/components/admin/ui";
 import { adminPage } from "@/lib/admin";
 import { flags } from "@/lib/flags";
 import { createContest, markPaid, rankNow, setContestStatus, toggleFlag } from "./actions";
@@ -22,7 +23,7 @@ export default async function AdminContests({ params, searchParams }: { params: 
   return (
     <section className="page">
       <div className="wrap">
-        <h1 style={{ fontSize: "clamp(28px,3.5vw,44px)" }}>Championship</h1>
+        <div className="adm-head" style={{ marginBottom: 0 }}><h1>Championship</h1><ExportLink href="/api/admin/export/entries">Export entries CSV</ExportLink></div>
         <p className="lead" style={{ marginTop: 8 }}>Paper trading. Join button is {flags().championshipJoin ? "ON" : "OFF"} (FEATURE_CHAMPIONSHIP_JOIN). Flow: draft → open → frozen (final ranks + prizes) → paid.</p>
         <form action={createContest} className="form" style={{ marginTop: 18, display: "flex", gap: 10, flexWrap: "wrap", maxWidth: 640 }}>
           <input name="month" placeholder="2027-02" required pattern="\d{4}-\d{2}" style={{ width: 140 }} />
