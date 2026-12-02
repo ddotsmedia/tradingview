@@ -1,3 +1,4 @@
+export const dynamic = "force-dynamic"; // SITE_URL is runtime env, not build-time
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/site";
 
