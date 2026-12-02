@@ -52,4 +52,4 @@ After a deploy, open `https://DOMAIN/en` and `/ml` in a browser and check the re
 
 ## Never
 
-`pm2 kill`, `docker system prune`, `rm -rf`, `git reset --hard`, editing another site's nginx file or compose project.
+`pm2 kill`, `docker system prune`, `rm -rf`, any `rm` on the VPS, writing files outside `/opt/traderoute` (no `/tmp`), `git reset --hard`, editing another site's nginx file or compose project.

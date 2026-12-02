@@ -19,10 +19,10 @@ if ss -ltn "sport = :$APP_PORT" | grep -q LISTEN && ! docker ps --format '{{.Nam
   echo "ABORT: port $APP_PORT is used by something other than traderoute-app"; exit 1
 fi
 
-# Snapshot status codes of every other site (list maintained in other-sites.txt, one domain per line)
-: > /tmp/tr_before.txt
+# Snapshot status codes of every other site (list in other-sites.txt). Files stay inside /opt/traderoute — never /tmp; overwritten each deploy, never deleted.
+: > "$DIR/sites-before-deploy.txt"
 if [ -f other-sites.txt ]; then
-  while read -r d; do [ -z "$d" ] && continue; printf '%s %s\n' "$d" "$(curl -s -o /dev/null -m 10 -w '%{http_code}' "https://$d" || true)" >> /tmp/tr_before.txt; done < other-sites.txt
+  while read -r d; do [ -z "$d" ] && continue; printf '%s %s\n' "$d" "$(curl -s -o /dev/null -m 10 -w '%{http_code}' "https://$d" || true)" >> "$DIR/sites-before-deploy.txt"; done < other-sites.txt
 fi
 
 # ---------- 2. Pull and start (this project only) ----------
@@ -55,5 +55,5 @@ fail=0
 while read -r d before; do
   after=$(curl -s -o /dev/null -m 10 -w '%{http_code}' "https://$d" || true) # curl exits non-zero on TLS/DNS errors; don't abort under set -e
   if [ "$before" != "$after" ]; then echo "CHANGED: $d $before -> $after"; fail=1; else echo "same: $d $after"; fi
-done < /tmp/tr_before.txt
+done < "$DIR/sites-before-deploy.txt"
 [ "$fail" -eq 0 ] || { echo "WARNING: another site changed status during deploy — investigate before next deploy"; exit 1; }

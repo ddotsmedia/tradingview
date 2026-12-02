@@ -16,6 +16,7 @@ TOKEN RULE: concise commands, minimal output, reuse existing patterns, small dif
 - Read-only checks before any change: `df -h`, `ss -tulpn`, `docker ps`, `pm2 list`, nginx grep.
 - Touch only `/opt/traderoute` and `/etc/nginx/sites-available/traderoute`. `nginx -t` before reload.
 - Never: `pm2 kill`, `docker system prune`, `rm -rf`, `git reset --hard`, `git push --force`.
+- Any file created on the VPS (snapshots, diffs, backups, scratch) goes inside `/opt/traderoute` only — never `/tmp` or other folders. Overwrite instead of deleting; prefer `diff a <(cmd)` so no file is needed. No `rm` on the VPS.
 - Deploys go through GitHub Actions + `scripts/deploy.sh` only. Verify the real page in a browser after deploy.
 
 ## Phases (all built)
