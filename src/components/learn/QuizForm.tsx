@@ -1,6 +1,6 @@
 "use client";
 import { useActionState } from "react";
-import { submitQuiz, type QuizResult } from "@/app/[locale]/courses/actions";
+import { submitQuiz, type QuizResult } from "@/app/[locale]/(site)/courses/actions";
 
 type Q = { id: number; q: string; options: string[] };
 

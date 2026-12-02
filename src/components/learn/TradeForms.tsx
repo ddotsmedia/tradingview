@@ -1,6 +1,6 @@
 "use client";
 import { useActionState } from "react";
-import { placeOrder, saveKyc, type TradeState } from "@/app/[locale]/championship/actions";
+import { placeOrder, saveKyc, type TradeState } from "@/app/[locale]/(site)/championship/actions";
 
 const Msg = ({ s }: { s: TradeState }) =>
   s?.error ? <p className="flash" role="alert" style={{ background: "var(--bear-soft)", color: "var(--bear)" }}>{s.error}</p> : s?.ok ? <p className="flash" role="status">{s.ok}</p> : null;

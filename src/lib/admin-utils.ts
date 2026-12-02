@@ -38,3 +38,30 @@ export const LINK_KEYS = [
 export type LinkKey = (typeof LINK_KEYS)[number][0];
 
 export const okUrl = (v: string) => v === "" || /^https:\/\/[^\s<>"]+$/.test(v);
+
+// IST calendar day for a Date (YYYY-MM-DD).
+export const istDay = (d: Date) => new Date(d.getTime() + 5.5 * 3600e3).toISOString().slice(0, 10);
+
+// Fill a per-day series (rows from SQL grouped by IST day) with zeros for the last `days` days, oldest first.
+export function fillDays(rows: { d: string; n: number }[], days: number, now = new Date()) {
+  const m = new Map(rows.map((r) => [String(r.d).slice(0, 10), Number(r.n)]));
+  return Array.from({ length: days }, (_, i) => {
+    const day = istDay(new Date(now.getTime() - (days - 1 - i) * 86400e3));
+    return { day, n: m.get(day) ?? 0 };
+  });
+}
+
+// % change vs previous period; null when there is no baseline.
+export const pctDelta = (cur: number, prev: number) => (prev > 0 ? Math.round(((cur - prev) / prev) * 1000) / 10 : null);
+
+// Round an axis max up to a 1/2/2.5/5 × 10^n step so 4 gridlines land on clean numbers.
+export function niceMax(v: number, ticks = 4) {
+  if (v <= 0) return ticks;
+  const raw = v / ticks, p = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 2.5, 5, 10].map((m) => m * p).find((s) => s >= raw)!;
+  return Math.max(ticks, step * ticks); // ≥ ticks so count axes step by whole numbers
+}
+
+export const RANGES = { "7d": 7, "30d": 30, "90d": 90 } as const;
+export type RangeKey = keyof typeof RANGES;
+export const rangeOf = (r?: string): RangeKey => (r && r in RANGES ? (r as RangeKey) : "30d");

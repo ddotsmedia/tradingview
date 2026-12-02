@@ -1,6 +1,6 @@
 "use client";
 import { useActionState } from "react";
-import { staffSignIn } from "@/app/[locale]/staff/actions";
+import { staffSignIn } from "@/app/[locale]/(site)/staff/actions";
 
 export function StaffForm({ locale }: { locale: string }) {
   const [err, action, pending] = useActionState(staffSignIn, null);

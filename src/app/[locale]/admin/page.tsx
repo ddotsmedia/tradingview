@@ -1,97 +1,159 @@
 import type { Metadata } from "next";
-import { asc, count, desc, eq, gt, isNotNull, sql } from "drizzle-orm";
+import { and, asc, count, countDistinct, desc, eq, gt, gte, isNotNull, lt, sql, type Column } from "drizzle-orm";
 import { setRequestLocale } from "next-intl/server";
 import { db } from "@/db";
-import { auditLog, certificates, contestEntries, contests, lessonProgress, lessons, liveSessions, modules, quizAttempts, users } from "@/db/schema";
+import { auditLog, certificates, contestEntries, contests, lessonProgress, liveSessions, prices, quizAttempts, users } from "@/db/schema";
 import { Link } from "@/i18n/routing";
 import { adminPage } from "@/lib/admin";
-import { dailySeries } from "@/lib/admin-utils";
-import { AdminHead, Bars, Pill, Stat, fmt } from "@/components/admin/ui";
+import { RANGES, fillDays, pctDelta, rangeOf } from "@/lib/admin-utils";
+import { Card, Columns, Funnel, HBars, Kpi, Split } from "@/components/admin/charts";
+import { LineChart } from "@/components/admin/LineChart";
+import { Pill, fmt } from "@/components/admin/ui";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Admin", robots: { index: false } };
 
-export default async function AdminHome({ params }: { params: Promise<{ locale: string }> }) {
+const istDay = (col: Column) => sql<string>`to_char((${col} at time zone 'Asia/Kolkata')::date, 'YYYY-MM-DD')`;
+
+export default async function AdminHome({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ range?: string }> }) {
   const { locale } = await params;
+  const range = rangeOf((await searchParams).range);
   setRequestLocale(locale);
   await adminPage(locale);
   const d = db();
+  const days = RANGES[range];
   const now = new Date();
-  const week = new Date(Date.now() - 7 * 86400e3);
-  const month = new Date(Date.now() - 30 * 86400e3);
-  const n = async (q: Promise<{ n: number }[]>) => (await q)[0]?.n ?? 0;
+  const from = new Date(now.getTime() - days * 86400e3);
+  const prevFrom = new Date(now.getTime() - 2 * days * 86400e3);
+  const n = async (q: Promise<{ n: number }[]>) => Number((await q)[0]?.n ?? 0);
+  const cur = (c: Column) => gt(c, from);
+  const prev = (c: Column) => and(gt(c, prevFrom), lt(c, from));
+  const passRate = (w: ReturnType<typeof cur> | ReturnType<typeof prev>) =>
+    d.select({ a: count(), p: sql<number>`count(*) filter (where ${quizAttempts.passed})::int` }).from(quizAttempts).where(w);
 
-  const [usersN, newWeek, optIn, suspended, published, doneWeek, quizWeek, certsN, entriesN] = await Promise.all([
+  const [
+    usersTotal, newCur, newPrev, activeCur, activePrev, doneCur, donePrev, certCur, certPrev,
+    passCur, passPrev, signupDays, activeDays, districts, langs, started, passedAny, certsAll, perModule,
+    recent, upcoming, log, contest, entries, px,
+  ] = await Promise.all([
     n(d.select({ n: count() }).from(users)),
-    n(d.select({ n: count() }).from(users).where(gt(users.createdAt, week))),
-    n(d.select({ n: count() }).from(users).where(eq(users.whatsappOptIn, true))),
-    n(d.select({ n: count() }).from(users).where(isNotNull(users.disabledAt))),
-    n(d.select({ n: count() }).from(lessons).where(eq(lessons.published, true))),
-    n(d.select({ n: count() }).from(lessonProgress).where(gt(lessonProgress.completedAt, week))),
-    n(d.select({ n: count() }).from(quizAttempts).where(gt(quizAttempts.at, week))),
+    n(d.select({ n: count() }).from(users).where(cur(users.createdAt))),
+    n(d.select({ n: count() }).from(users).where(prev(users.createdAt))),
+    n(d.select({ n: countDistinct(lessonProgress.userId) }).from(lessonProgress).where(cur(lessonProgress.completedAt))),
+    n(d.select({ n: countDistinct(lessonProgress.userId) }).from(lessonProgress).where(prev(lessonProgress.completedAt))),
+    n(d.select({ n: count() }).from(lessonProgress).where(cur(lessonProgress.completedAt))),
+    n(d.select({ n: count() }).from(lessonProgress).where(prev(lessonProgress.completedAt))),
+    n(d.select({ n: count() }).from(certificates).where(cur(certificates.issuedAt))),
+    n(d.select({ n: count() }).from(certificates).where(prev(certificates.issuedAt))),
+    passRate(cur(quizAttempts.at)),
+    passRate(prev(quizAttempts.at)),
+    d.select({ d: istDay(users.createdAt), n: count() }).from(users).where(gte(users.createdAt, from)).groupBy(sql`1`),
+    d.select({ d: istDay(lessonProgress.completedAt), n: countDistinct(lessonProgress.userId) }).from(lessonProgress).where(gte(lessonProgress.completedAt, from)).groupBy(sql`1`),
+    d.select({ label: sql<string>`coalesce(nullif(trim(${users.district}), ''), 'Not set')`, value: count() }).from(users).groupBy(sql`1`).orderBy(desc(count())).limit(7),
+    d.select({ l: users.locale, n: count() }).from(users).groupBy(users.locale),
+    n(d.select({ n: countDistinct(lessonProgress.userId) }).from(lessonProgress)),
+    n(d.select({ n: countDistinct(quizAttempts.userId) }).from(quizAttempts).where(eq(quizAttempts.passed, true))),
     n(d.select({ n: count() }).from(certificates)),
-    n(d.select({ n: count() }).from(contestEntries)),
-  ]);
-  const [signups, completions, gaps, upcoming, contest, log] = await Promise.all([
-    d.select({ at: users.createdAt }).from(users).where(gt(users.createdAt, month)),
-    d.select({ at: lessonProgress.completedAt }).from(lessonProgress).where(gt(lessonProgress.completedAt, month)),
-    d.select({
-      num: modules.number,
-      les: sql<number>`(select count(*)::int from lessons l where l.module_id = "modules"."id" and l.published)`,
-      qs: sql<number>`(select count(*)::int from quiz_questions q where q.module_id = "modules"."id")`,
-    }).from(modules).orderBy(asc(modules.number)),
-    d.select().from(liveSessions).where(gt(liveSessions.startsAt, now)).orderBy(asc(liveSessions.startsAt)).limit(5),
+    d.execute(sql`select m.number as label, (select count(distinct qa.user_id)::int from quiz_attempts qa where qa.module_id = m.id and qa.passed) as value from modules m order by m.number`),
+    d.select().from(users).orderBy(desc(users.createdAt)).limit(6),
+    d.select().from(liveSessions).where(gt(liveSessions.startsAt, now)).orderBy(asc(liveSessions.startsAt)).limit(4),
+    d.select({ l: auditLog, email: users.email }).from(auditLog).leftJoin(users, eq(users.id, auditLog.actorId)).orderBy(desc(auditLog.at)).limit(6),
     d.select().from(contests).orderBy(desc(contests.startAt)).limit(1),
-    d.select({ l: auditLog, email: users.email }).from(auditLog).leftJoin(users, eq(users.id, auditLog.actorId)).orderBy(desc(auditLog.at)).limit(8),
+    n(d.select({ n: count() }).from(contestEntries)),
+    d.select({ at: sql<string | null>`max(${prices.ts})` }).from(prices).where(isNotNull(prices.ts)),
   ]);
+
+  const signups = fillDays(signupDays, days, now);
+  const active = fillDays(activeDays, days, now);
+  const rate = (r: { a: number; p: number }[]) => (r[0]?.a ? Math.round((Number(r[0].p) / Number(r[0].a)) * 100) : 0);
+  const pr = rate(passCur), pp = rate(passPrev);
+  const ml = Number(langs.find((l) => l.l === "ml")?.n ?? 0), en = Number(langs.find((l) => l.l === "en")?.n ?? 0);
   const c = contest[0];
-  const missing = gaps.filter((g) => g.les === 0 || g.qs === 0);
+  const lastPx = px[0]?.at ? new Date(px[0].at) : null;
+  const pxOk = !!lastPx && Date.now() - lastPx.getTime() < 10 * 60000;
+  const integrations = ["EMAIL_SERVER", "AUTH_GOOGLE_ID", "BUNNY_LIBRARY_ID", "WA_TOKEN", "TWELVE_KEY"].filter((k) => !!process.env[k]).length;
+  const today = now.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" });
 
   return (
-    <section className="page">
-      <AdminHead title="Dashboard" lead="Trade Route at a glance. Times are IST." />
-      <div className="adm-stats">
-        <Stat label="Users" value={usersN} hint={`+${newWeek} this week`} href="/admin/users" />
-        <Stat label="WhatsApp opt-in" value={optIn} hint={usersN ? `${Math.round((optIn / usersN) * 100)}% of users` : undefined} href="/admin/users?optin=1" />
-        <Stat label="Published lessons" value={published} href="/admin/lessons" />
-        <Stat label="Lessons done (7d)" value={doneWeek} />
-        <Stat label="Quiz attempts (7d)" value={quizWeek} />
-        <Stat label="Certificates" value={certsN} href="/admin/certificates" />
-        <Stat label="Championship entries" value={entriesN} href="/admin/contests" />
-        <Stat label="Suspended" value={suspended} href="/admin/users?status=suspended" />
+    <div className="ad-page">
+      <div className="ad-head">
+        <div><h1>Dashboard</h1><p>{today} · IST</p></div>
+        <nav className="ad-seg" aria-label="Date range">
+          {(Object.keys(RANGES) as (keyof typeof RANGES)[]).map((k) => (
+            <Link key={k} href={`/admin?range=${k}`} aria-current={k === range ? "true" : undefined}>{k === "7d" ? "7 days" : k === "30d" ? "30 days" : "90 days"}</Link>
+          ))}
+        </nav>
       </div>
 
-      <div className="adm-cols">
-        <Bars label="Sign-ups · last 30 days" data={dailySeries(signups.map((r) => r.at), 30)} />
-        <Bars label="Lessons completed · last 30 days" data={dailySeries(completions.map((r) => r.at), 30)} />
+      <div className="ad-kpis">
+        <Kpi label="New sign-ups" value={newCur} delta={pctDelta(newCur, newPrev)} spark={signups.map((s) => s.n)} href="/admin/users" />
+        <Kpi label="Active learners" value={activeCur} delta={pctDelta(activeCur, activePrev)} spark={active.map((s) => s.n)} hint="completed ≥1 lesson" />
+        <Kpi label="Lessons completed" value={doneCur} delta={pctDelta(doneCur, donePrev)} />
+        <Kpi label="Quiz pass rate" value={pr} suffix="%" delta={pctDelta(pr, pp)} />
+        <Kpi label="Certificates issued" value={certCur} delta={pctDelta(certCur, certPrev)} href="/admin/certificates" />
       </div>
 
-      <div className="adm-cols">
-        <div className="panel adm-card">
-          <h2>Content gaps</h2>
-          {missing.length === 0 ? <p className="lead">Every module has lessons and quiz questions.</p> : (
-            <ul className="adm-list">{missing.map((g) => (
-              <li key={g.num}><span>Module {g.num}</span><span>{g.les === 0 && <Pill tone="warn">no lessons</Pill>} {g.qs === 0 && <Pill tone="warn">no quiz</Pill>}</span></li>
+      <div className="ad-grid">
+        <Card title="Growth" className="span-8" action={<span className="ad-card-sub">Per day, last {days} days</span>}>
+          <LineChart labels={signups.map((s) => s.day)} series={[{ name: "Sign-ups", slot: 1, values: signups.map((s) => s.n) }, { name: "Active learners", slot: 2, values: active.map((s) => s.n) }]} />
+        </Card>
+        <Card title="Learner funnel" className="span-4" action={<span className="ad-card-sub">All time</span>}>
+          <Funnel steps={[{ label: "Signed up", value: usersTotal }, { label: "Started a lesson", value: started }, { label: "Passed a quiz", value: passedAny }, { label: "Earned certificate", value: certsAll }]} />
+        </Card>
+
+        <Card title="Module quiz passes" className="span-8" action={<span className="ad-card-sub">Learners who passed each module, all time</span>}>
+          <Columns unit="learners" items={(perModule.rows as { label: number; value: number }[]).map((r) => ({ label: String(r.label), value: Number(r.value) }))} />
+        </Card>
+        <Card title="Audience" className="span-4">
+          <h3 className="ad-sub">Language</h3>
+          <Split parts={[{ label: "Malayalam", value: ml, slot: 1 }, { label: "English", value: en, slot: 2 }]} />
+          <h3 className="ad-sub" style={{ marginTop: 22 }}>Top districts</h3>
+          <HBars total={usersTotal} items={districts.map((r) => ({ label: r.label, value: Number(r.value) }))} />
+        </Card>
+
+        <Card title="Newest sign-ups" className="span-6" action={<Link href="/admin/users" className="ad-link">All users →</Link>}>
+          {recent.length === 0 ? <p className="ad-empty">No sign-ups yet.</p> : (
+            <table className="ad-table"><tbody>{recent.map((u) => (
+              <tr key={u.id}>
+                <td><Link href={`/admin/users/${u.id}`} className="ad-person"><span className="ad-avatar sm" aria-hidden>{(u.name || u.email || "?").slice(0, 1).toUpperCase()}</span><span><b>{u.name || "—"}</b><small>{u.email}</small></span></Link></td>
+                <td className="ad-muted">{u.district ?? ""}</td>
+                <td className="ad-muted num" style={{ textAlign: "right", whiteSpace: "nowrap" }}>{fmt(u.createdAt).slice(5, 16)}</td>
+              </tr>
+            ))}</tbody></table>
+          )}
+        </Card>
+        <Card title="Recent admin activity" className="span-6" action={<Link href="/admin/audit" className="ad-link">Audit log →</Link>}>
+          {log.length === 0 ? <p className="ad-empty">No admin actions yet.</p> : (
+            <ul className="ad-feed">{log.map(({ l, email }) => (
+              <li key={l.id}><span className="ad-dot" aria-hidden /><span><b>{email ?? "system"}</b> {l.action} <em>{l.entity}{l.entityId && l.entity !== "user" ? ` #${l.entityId}` : ""}</em></span><time className="num">{fmt(l.at).slice(5, 16)}</time></li>
             ))}</ul>
           )}
-        </div>
-        <div className="panel adm-card">
-          <h2>Next live sessions</h2>
-          {upcoming.length === 0 ? <p className="lead">Nothing scheduled. <Link href="/admin/live">Schedule sessions →</Link></p> : (
-            <ul className="adm-list">{upcoming.map((s) => <li key={s.id}><span>{s.titleEn}</span><span className="num">{fmt(s.startsAt)}</span></li>)}</ul>
-          )}
-          {c && <p style={{ marginTop: 16, fontSize: 14 }}>Championship {c.month}: <Pill tone={c.status === "open" ? "ok" : "mute"}>{c.status}</Pill></p>}
-        </div>
-      </div>
+        </Card>
 
-      <div className="panel adm-card" style={{ marginTop: 16 }}>
-        <h2 style={{ display: "flex", justifyContent: "space-between", gap: 12 }}>Recent admin activity <Link href="/admin/audit" style={{ fontSize: 13, fontFamily: "var(--body)", fontWeight: 500 }}>View all →</Link></h2>
-        <div className="scroll">
-          <table className="table"><thead><tr><th>When</th><th>Who</th><th>Action</th><th>Entity</th></tr></thead>
-            <tbody>{log.map(({ l, email }) => <tr key={l.id}><td className="num">{fmt(l.at)}</td><td>{email ?? "—"}</td><td>{l.action}</td><td>{l.entity} {l.entityId}</td></tr>)}</tbody>
-          </table>
-        </div>
+        <Card title="Next live sessions" className="span-4" action={<Link href="/admin/live" className="ad-link">Schedule →</Link>}>
+          {upcoming.length === 0 ? <p className="ad-empty">Nothing scheduled.</p> : (
+            <ul className="ad-list">{upcoming.map((s) => <li key={s.id}><span>{s.titleEn}</span><span className="num ad-muted">{fmt(s.startsAt).slice(5, 16)}</span></li>)}</ul>
+          )}
+        </Card>
+        <Card title="Championship" className="span-4" action={<Link href="/admin/contests" className="ad-link">Manage →</Link>}>
+          {c ? (
+            <dl className="ad-kv">
+              <dt>Month</dt><dd>{c.month}</dd>
+              <dt>Status</dt><dd><Pill tone={c.status === "open" ? "ok" : "mute"}>{c.status}</Pill></dd>
+              <dt>Entries</dt><dd className="num">{entries}</dd>
+              <dt>Starts</dt><dd className="num">{fmt(c.startAt).slice(0, 10)}</dd>
+            </dl>
+          ) : <p className="ad-empty">No contest created.</p>}
+        </Card>
+        <Card title="System" className="span-4" action={<Link href="/admin/system" className="ad-link">Details →</Link>}>
+          <ul className="ad-list">
+            <li><span>Database</span><Pill tone="ok">● Online</Pill></li>
+            <li><span>Market prices</span>{pxOk ? <Pill tone="ok">● Live</Pill> : <Pill tone="warn">▲ {lastPx ? "Stale" : "No data"}</Pill>}</li>
+            <li><span>Integrations</span><span className="num ad-muted">{integrations} of 5 configured</span></li>
+            <li><span>Release</span><span className="num ad-muted">{(process.env.TAG ?? "local").slice(0, 7)}</span></li>
+          </ul>
+        </Card>
       </div>
-    </section>
+    </div>
   );
 }

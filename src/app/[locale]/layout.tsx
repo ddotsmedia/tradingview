@@ -5,8 +5,6 @@ import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import { SITE_URL } from "@/lib/site";
-import { Header } from "@/components/ui/Header";
-import { AnnounceBar, Badge, Footer } from "@/components/home/Chrome";
 
 
 export const viewport: Viewport = {
@@ -52,11 +50,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
       </head>
       <body>
         <NextIntlClientProvider>
-          <AnnounceBar />
-          <Header />
-          <main id="top">{children}</main>
-          <Footer />
-          <Badge />
+          {children /* (site) adds the public chrome; admin has its own shell */}
         </NextIntlClientProvider>
       </body>
     </html>

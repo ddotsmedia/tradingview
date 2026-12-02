@@ -1,20 +1,24 @@
 import type { ReactNode } from "react";
-import { AdminNav, type NavGroup } from "@/components/admin/AdminNav";
+import { auth, signOut } from "@/auth";
+import { AdminShell, type NavGroup } from "@/components/admin/AdminShell";
 import { flags } from "@/lib/flags";
 
-// Admin shell (English only; admins are staff). Each page still checks the admin role itself.
-export default function AdminLayout({ children }: { children: ReactNode }) {
+// Admin app shell (English; admins are staff). Each page still enforces the admin role itself.
+export default async function AdminLayout({ children, params }: { children: ReactNode; params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  let s = null;
+  try { s = await auth(); } catch { s = null; }
+  const user = s?.user?.email ? { email: s.user.email, role: s.user.role } : null;
   const groups: NavGroup[] = [
-    ["Overview", [["/admin", "Dashboard"]]],
-    ["Learning", [["/admin/lessons", "Lessons"], ["/admin/quizzes", "Quizzes"], ["/admin/live", "Live sessions"], ["/admin/studies", "Market studies"], ["/admin/certificates", "Certificates"]]],
-    ["People", [["/admin/users", "Users"], ["/admin/mentors", "Mentors"], ["/admin/announcements", "Announcements"]]],
-    ["Championship", [["/admin/contests", "Contests"], ...(flags().brokers ? [["/admin/brokers", "Brokers"] as const] : [])]],
-    ["System", [["/admin/settings", "Settings"], ["/admin/audit", "Audit log"], ["/admin/system", "System health"]]],
+    ["Overview", [["/admin", "Dashboard", "dashboard"]]],
+    ["Learning", [["/admin/lessons", "Lessons", "lessons"], ["/admin/quizzes", "Quizzes", "quizzes"], ["/admin/live", "Live sessions", "live"], ["/admin/studies", "Market studies", "studies"], ["/admin/certificates", "Certificates", "certificates"]]],
+    ["People", [["/admin/users", "Users", "users"], ["/admin/mentors", "Mentors", "mentors"], ["/admin/announcements", "Announcements", "announcements"]]],
+    ["Championship", [["/admin/contests", "Contests", "contests"], ...(flags().brokers ? [["/admin/brokers", "Brokers", "brokers"] as const] : [])]],
+    ["System", [["/admin/settings", "Settings", "settings"], ["/admin/audit", "Audit log", "audit"], ["/admin/system", "System health", "system"]]],
   ];
-  return (
-    <div className="wrap adm">
-      <aside><p className="adm-brand">Admin</p><AdminNav groups={groups} /></aside>
-      <div className="adm-main">{children}</div>
-    </div>
-  );
+  async function out() {
+    "use server";
+    await signOut({ redirectTo: `/${locale}` });
+  }
+  return <div className="ad"><AdminShell groups={groups} user={user} signOut={out}>{children}</AdminShell></div>;
 }
