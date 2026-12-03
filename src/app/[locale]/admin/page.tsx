@@ -5,6 +5,8 @@ import { db } from "@/db";
 import { auditLog, certificates, contestEntries, contests, lessonProgress, liveSessions, prices, quizAttempts, users } from "@/db/schema";
 import { Link } from "@/i18n/routing";
 import { adminPage } from "@/lib/admin";
+import { demoDashboard } from "@/lib/admin-demo";
+import { DemoBar, DemoToggle } from "@/components/admin/Demo";
 import { EVENTS, istDay } from "@/lib/admin-sql";
 import { Icon } from "@/components/admin/icons";
 import { RANGES, fillDays, keralaDistrict, pctDelta, rangeOf } from "@/lib/admin-utils";
@@ -16,9 +18,11 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Admin", robots: { index: false } };
 
 
-export default async function AdminHome({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ range?: string }> }) {
+export default async function AdminHome({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ range?: string; demo?: string }> }) {
   const { locale } = await params;
-  const range = rangeOf((await searchParams).range);
+  const sp = await searchParams;
+  const range = rangeOf(sp.range);
+  const demo = sp.demo === "1"; // sample-data preview: no DB reads
   setRequestLocale(locale);
   await adminPage(locale);
   const d = db();
@@ -32,11 +36,7 @@ export default async function AdminHome({ params, searchParams }: { params: Prom
   const passRate = (w: ReturnType<typeof cur> | ReturnType<typeof prev>) =>
     d.select({ a: count(), p: sql<number>`count(*) filter (where ${quizAttempts.passed})::int` }).from(quizAttempts).where(w);
 
-  const [
-    usersTotal, newCur, newPrev, activeCur, activePrev, doneCur, donePrev, certCur, certPrev,
-    passCur, passPrev, signupDays, activeDays, districts, langs, started, passedAny, certsAll, perModule,
-    recent, upcoming, log, contest, entries, px, todayRes,
-  ] = await Promise.all([
+  const load = () => Promise.all([
     n(d.select({ n: count() }).from(users)),
     n(d.select({ n: count() }).from(users).where(cur(users.createdAt))),
     n(d.select({ n: count() }).from(users).where(prev(users.createdAt))),
@@ -70,6 +70,11 @@ export default async function AdminHome({ params, searchParams }: { params: Prom
       (select count(*) from quiz_attempts)::int as qa,
       (select count(*) from quiz_attempts where passed)::int as qp`),
   ]);
+  const [
+    usersTotal, newCur, newPrev, activeCur, activePrev, doneCur, donePrev, certCur, certPrev,
+    passCur, passPrev, signupDays, activeDays, districts, langs, started, passedAny, certsAll, perModule,
+    recent, upcoming, log, contest, entries, px, todayRes,
+  ] = demo ? (demoDashboard(days, now) as unknown as Awaited<ReturnType<typeof load>>) : await load();
 
   // merge free-text districts (Kochi → Ernakulam, Calicut → Kozhikode…); non-Kerala → Other
   const byDistrict = new Map<string, number>();
@@ -95,6 +100,7 @@ export default async function AdminHome({ params, searchParams }: { params: Prom
 
   return (
     <div className="ad-page">
+      {demo && <DemoBar href="/admin" />}
       <section className="ad-hero">
         <div className="ad-hero-t">
           <p className="ad-hero-k">{today} · IST</p>
@@ -103,7 +109,8 @@ export default async function AdminHome({ params, searchParams }: { params: Prom
           <div className="ad-hero-cta">
             <Link href="/admin/lessons" className="ad-hero-btn"><Icon name="lessons" size={16} />Add lesson</Link>
             <Link href="/admin/live" className="ad-hero-btn"><Icon name="live" size={16} />Schedule session</Link>
-            <Link href="/admin/analytics" className="ad-hero-btn solid"><Icon name="studies" size={16} />Open analytics</Link>
+            <Link href={`/admin/analytics${demo ? "?demo=1" : ""}`} className="ad-hero-btn solid"><Icon name="studies" size={16} />Open analytics</Link>
+            {!demo && <DemoToggle href="/admin?demo=1" />}
           </div>
         </div>
         <dl className="ad-hero-s">
@@ -118,7 +125,7 @@ export default async function AdminHome({ params, searchParams }: { params: Prom
         <div><h2 className="ad-h2">Performance</h2><p>Compared with the previous {days} days</p></div>
         <nav className="ad-seg" aria-label="Date range">
           {(Object.keys(RANGES) as (keyof typeof RANGES)[]).map((k) => (
-            <Link key={k} href={`/admin?range=${k}`} aria-current={k === range ? "true" : undefined}>{k === "7d" ? "7 days" : k === "30d" ? "30 days" : "90 days"}</Link>
+            <Link key={k} href={`/admin?range=${k}${demo ? "&demo=1" : ""}`} aria-current={k === range ? "true" : undefined}>{k === "7d" ? "7 days" : k === "30d" ? "30 days" : "90 days"}</Link>
           ))}
         </nav>
       </div>
@@ -161,7 +168,7 @@ export default async function AdminHome({ params, searchParams }: { params: Prom
           {recent.length === 0 ? <p className="ad-empty">No sign-ups yet.</p> : (
             <table className="ad-table"><tbody>{recent.map((u) => (
               <tr key={u.id}>
-                <td><Link href={`/admin/users/${u.id}`} className="ad-person"><span className="ad-avatar sm" aria-hidden>{(u.name || u.email || "?").slice(0, 1).toUpperCase()}</span><span><b>{u.name || "—"}</b><small>{u.email}</small></span></Link></td>
+                <td><Link href={demo ? "/admin/users" : `/admin/users/${u.id}`} className="ad-person"><span className="ad-avatar sm" aria-hidden>{(u.name || u.email || "?").slice(0, 1).toUpperCase()}</span><span><b>{u.name || "—"}</b><small>{u.email}</small></span></Link></td>
                 <td className="ad-muted">{u.district ?? ""}</td>
                 <td className="ad-muted num" style={{ textAlign: "right", whiteSpace: "nowrap" }}>{fmt(u.createdAt).slice(5, 16)}</td>
               </tr>

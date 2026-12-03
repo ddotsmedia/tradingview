@@ -4,6 +4,8 @@ import { setRequestLocale } from "next-intl/server";
 import { db } from "@/db";
 import { Link } from "@/i18n/routing";
 import { adminPage } from "@/lib/admin";
+import { demoAnalytics } from "@/lib/admin-demo";
+import { DemoBar, DemoToggle } from "@/components/admin/Demo";
 import { EVENTS, ist } from "@/lib/admin-sql";
 import { RANGES, cohortMatrix, keralaDistrict, rangeOf, ratio } from "@/lib/admin-utils";
 import { mask } from "@/lib/paper-data";
@@ -19,16 +21,18 @@ type R = Record<string, unknown>;
 const rows = async <T extends R>(q: ReturnType<typeof sql>) => (await db().execute(q)).rows as T[];
 const num = (v: unknown) => Number(v ?? 0);
 
-export default async function AdminAnalytics({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ range?: string }> }) {
+export default async function AdminAnalytics({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ range?: string; demo?: string }> }) {
   const { locale } = await params;
-  const range = rangeOf((await searchParams).range);
+  const sp = await searchParams;
+  const range = rangeOf(sp.range);
+  const demo = sp.demo === "1"; // sample-data preview: no DB reads
   setRequestLocale(locale);
   await adminPage(locale);
   const days = RANGES[range];
   const from = new Date(Date.now() - days * 86400e3);
   const cohortFrom = new Date(Date.now() - WEEKS * 7 * 86400e3);
 
-  const [eng, heat, sizes, active, mods, topL, lowL, depth, dist, contest] = await Promise.all([
+  const load = () => Promise.all([
     rows<R>(sql`select
       (select count(distinct user_id) from ${EVENTS} e where ts > now() at time zone 'UTC' - interval '1 day') as dau,
       (select count(distinct user_id) from ${EVENTS} e where ts > now() at time zone 'UTC' - interval '7 days') as wau,
@@ -67,6 +71,7 @@ export default async function AdminAnalytics({ params, searchParams }: { params:
       (select json_agg(t) from (select u.name, u.email, e.return_pct from contest_entries e join users u on u.id = e.user_id where e.contest_id = c.id and not e.flagged order by e.return_pct desc limit 5) t) as top
       from contests c order by c.start_at desc limit 1`),
   ]);
+  const [eng, heat, sizes, active, mods, topL, lowL, depth, dist, contest] = demo ? (demoAnalytics(days) as unknown as Awaited<ReturnType<typeof load>>) : await load();
 
   const e = eng[0] ?? {};
   const dau = num(e.dau), wau = num(e.wau), mau = num(e.mau), users = num(e.users);
@@ -90,10 +95,11 @@ export default async function AdminAnalytics({ params, searchParams }: { params:
 
   return (
     <div className="ad-page">
+      {demo && <DemoBar href="/admin/analytics" />}
       <div className="ad-head">
-        <div><h1>Analytics</h1><p>Engagement, retention and content performance · IST</p></div>
+        <div><h1>Analytics</h1><p>Engagement, retention and content performance · IST</p>{!demo && <div style={{ marginTop: 10 }}><DemoToggle href="/admin/analytics?demo=1" light /></div>}</div>
         <nav className="ad-seg" aria-label="Date range">
-          {(Object.keys(RANGES) as (keyof typeof RANGES)[]).map((k) => <Link key={k} href={`/admin/analytics?range=${k}`} aria-current={k === range ? "true" : undefined}>{k === "7d" ? "7 days" : k === "30d" ? "30 days" : "90 days"}</Link>)}
+          {(Object.keys(RANGES) as (keyof typeof RANGES)[]).map((k) => <Link key={k} href={`/admin/analytics?range=${k}${demo ? "&demo=1" : ""}`} aria-current={k === range ? "true" : undefined}>{k === "7d" ? "7 days" : k === "30d" ? "30 days" : "90 days"}</Link>)}
         </nav>
       </div>
 
