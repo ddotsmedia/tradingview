@@ -102,3 +102,20 @@ export function Funnel({ steps }: { steps: { label: string; value: number }[] })
     </ol>
   );
 }
+
+// Radial progress ring (0–100). Track + arc; value in the centre, label below.
+export function Ring({ pct, label, sub, slot = 1 }: { pct: number; label: string; sub?: string; slot?: 1 | 2 | 3 }) {
+  const r = 42, c = 2 * Math.PI * r, v = Math.max(0, Math.min(100, pct));
+  return (
+    <div className="ad-ring" data-tip={`${label}: ${v}%`}>
+      <svg viewBox="0 0 100 100" role="img" aria-label={`${label} ${v}%`}>
+        <circle cx="50" cy="50" r={r} fill="none" stroke="var(--surface-2)" strokeWidth="9" />
+        <circle cx="50" cy="50" r={r} fill="none" stroke={`var(--s${slot})`} strokeWidth="9" strokeLinecap="round"
+          strokeDasharray={`${(v / 100) * c} ${c}`} transform="rotate(-90 50 50)" />
+        <text x="50" y="55" textAnchor="middle" style={{ font: "650 19px var(--body)", fill: "var(--ad-text)" }}>{v}%</text>
+      </svg>
+      <span className="ad-ring-t">{label}</span>
+      {sub && <small>{sub}</small>}
+    </div>
+  );
+}

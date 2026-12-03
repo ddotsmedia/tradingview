@@ -8,7 +8,7 @@ import { adminPage } from "@/lib/admin";
 import { EVENTS, istDay } from "@/lib/admin-sql";
 import { Icon } from "@/components/admin/icons";
 import { RANGES, fillDays, keralaDistrict, pctDelta, rangeOf } from "@/lib/admin-utils";
-import { Card, Columns, Funnel, HBars, Kpi, Split } from "@/components/admin/charts";
+import { Card, Columns, Funnel, HBars, Kpi, Ring, Split } from "@/components/admin/charts";
 import { LineChart } from "@/components/admin/LineChart";
 import { Pill, fmt } from "@/components/admin/ui";
 
@@ -65,7 +65,10 @@ export default async function AdminHome({ params, searchParams }: { params: Prom
     d.execute(sql`select
       (select count(*) from users where ${istDay(sql`created_at`)} = ${istDay(sql`now() at time zone 'UTC'`)})::int as signups,
       (select count(distinct user_id) from ${EVENTS} e where ${istDay(sql`ts`)} = ${istDay(sql`now() at time zone 'UTC'`)})::int as active,
-      (select count(*) from lesson_progress where ${istDay(sql`completed_at`)} = ${istDay(sql`now() at time zone 'UTC'`)})::int as lessons`),
+      (select count(*) from lesson_progress where ${istDay(sql`completed_at`)} = ${istDay(sql`now() at time zone 'UTC'`)})::int as lessons,
+      (select count(*) from users where whatsapp_opt_in)::int as optin,
+      (select count(*) from quiz_attempts)::int as qa,
+      (select count(*) from quiz_attempts where passed)::int as qp`),
   ]);
 
   // merge free-text districts (Kochi → Ernakulam, Calicut → Kozhikode…); non-Kerala → Other
@@ -84,7 +87,8 @@ export default async function AdminHome({ params, searchParams }: { params: Prom
   const lastPx = px[0]?.at ? new Date(px[0].at) : null;
   const pxOk = !!lastPx && Date.now() - lastPx.getTime() < 10 * 60000;
   const integrations = ["EMAIL_SERVER", "AUTH_GOOGLE_ID", "BUNNY_LIBRARY_ID", "WA_TOKEN", "TWELVE_KEY"].filter((k) => !!process.env[k]).length;
-  const td = (todayRes.rows[0] ?? {}) as { signups?: number; active?: number; lessons?: number };
+  const td = (todayRes.rows[0] ?? {}) as { signups?: number; active?: number; lessons?: number; optin?: number; qa?: number; qp?: number };
+  const pctOf = (a: number, b: number) => (b > 0 ? Math.round((a / b) * 100) : 0);
   const hour = Number(now.toLocaleString("en-GB", { hour: "numeric", hour12: false, timeZone: "Asia/Kolkata" }));
   const greet = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
   const today = now.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" });
@@ -145,7 +149,15 @@ export default async function AdminHome({ params, searchParams }: { params: Prom
           <HBars total={usersTotal} items={topDistricts} />
         </Card>
 
-        <Card title="Newest sign-ups" className="span-6" action={<Link href="/admin/users" className="ad-link">All users →</Link>}>
+        <Card title="Key rates" className="span-4" action={<span className="ad-card-sub">All time</span>}>
+          <div className="ad-rings">
+            <Ring label="Started learning" sub={`${started} of ${usersTotal}`} pct={pctOf(started, usersTotal)} />
+            <Ring label="Quiz pass rate" sub={`${Number(td.qp ?? 0)} of ${Number(td.qa ?? 0)} attempts`} pct={pctOf(Number(td.qp ?? 0), Number(td.qa ?? 0))} slot={3} />
+            <Ring label="Certified" sub={`${certsAll} learners`} pct={pctOf(certsAll, usersTotal)} slot={2} />
+            <Ring label="WhatsApp opt-in" sub={`${Number(td.optin ?? 0)} learners`} pct={pctOf(Number(td.optin ?? 0), usersTotal)} />
+          </div>
+        </Card>
+        <Card title="Newest sign-ups" className="span-4" action={<Link href="/admin/users" className="ad-link">All users →</Link>}>
           {recent.length === 0 ? <p className="ad-empty">No sign-ups yet.</p> : (
             <table className="ad-table"><tbody>{recent.map((u) => (
               <tr key={u.id}>
@@ -156,7 +168,7 @@ export default async function AdminHome({ params, searchParams }: { params: Prom
             ))}</tbody></table>
           )}
         </Card>
-        <Card title="Recent admin activity" className="span-6" action={<Link href="/admin/audit" className="ad-link">Audit log →</Link>}>
+        <Card title="Recent admin activity" className="span-4" action={<Link href="/admin/audit" className="ad-link">Audit log →</Link>}>
           {log.length === 0 ? <p className="ad-empty">No admin actions yet.</p> : (
             <ul className="ad-feed">{log.map(({ l, email }) => (
               <li key={l.id}><span className="ad-dot" aria-hidden /><span><b>{email ?? "system"}</b> {l.action} <em>{l.entity}{l.entityId && l.entity !== "user" ? ` #${l.entityId}` : ""}</em></span><time className="num">{fmt(l.at).slice(5, 16)}</time></li>
