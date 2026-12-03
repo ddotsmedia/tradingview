@@ -65,3 +65,41 @@ export function niceMax(v: number, ticks = 4) {
 export const RANGES = { "7d": 7, "30d": 30, "90d": 90 } as const;
 export type RangeKey = keyof typeof RANGES;
 export const rangeOf = (r?: string): RangeKey => (r && r in RANGES ? (r as RangeKey) : "30d");
+
+// ---- Advanced analytics helpers ----
+
+// Kerala's 14 districts on a rough geographic tile grid (col, row): north at top, coast on the left.
+export const KERALA: readonly [name: string, abbr: string, col: number, row: number][] = [
+  ["Kasaragod", "KSD", 0, 0], ["Kannur", "KNR", 0, 1], ["Wayanad", "WYD", 1, 1], ["Kozhikode", "KKD", 0, 2],
+  ["Malappuram", "MLP", 1, 3], ["Palakkad", "PKD", 2, 3], ["Thrissur", "TSR", 1, 4], ["Ernakulam", "EKM", 1, 5],
+  ["Idukki", "IDK", 2, 5], ["Alappuzha", "ALP", 1, 6], ["Kottayam", "KTM", 2, 6], ["Kollam", "KLM", 2, 7],
+  ["Pathanamthitta", "PTA", 3, 7], ["Thiruvananthapuram", "TVM", 2, 8],
+];
+const ALIAS: Record<string, string> = {
+  trivandrum: "Thiruvananthapuram", tvm: "Thiruvananthapuram", kochi: "Ernakulam", cochin: "Ernakulam", calicut: "Kozhikode",
+  trichur: "Thrissur", palghat: "Palakkad", alleppey: "Alappuzha", quilon: "Kollam", cannanore: "Kannur", kasargod: "Kasaragod",
+  kasargode: "Kasaragod", pathanamthita: "Pathanamthitta", ekm: "Ernakulam",
+};
+// Free-text district → canonical Kerala district, or null.
+export function keralaDistrict(raw: string | null | undefined) {
+  const k = (raw ?? "").trim().toLowerCase().replace(/\s+district$/, "");
+  if (!k) return null;
+  return KERALA.find(([n]) => n.toLowerCase() === k)?.[0] ?? ALIAS[k] ?? null;
+}
+
+// 0 (none) … 4 (highest) for sequential shading.
+export const heatLevel = (v: number, max: number) => (v <= 0 || max <= 0 ? 0 : Math.min(4, Math.ceil((v / max) * 4)));
+
+// Weekly retention: rows = cohorts (oldest first), cells = % of cohort active in week i after sign-up; null = week not reached yet.
+export function cohortMatrix(sizes: { cohort: string; n: number }[], active: { cohort: string; wk: number; n: number }[], weeks: number, now = new Date()) {
+  const m = new Map(active.map((a) => [`${a.cohort}|${a.wk}`, Number(a.n)]));
+  return [...sizes].sort((a, b) => a.cohort.localeCompare(b.cohort)).map(({ cohort, n }) => {
+    const elapsed = Math.floor((now.getTime() - new Date(cohort + "T00:00:00Z").getTime()) / (7 * 86400e3));
+    return {
+      cohort, size: Number(n),
+      cells: Array.from({ length: weeks }, (_, w) => (w > elapsed ? null : Number(n) ? Math.round(((m.get(`${cohort}|${w}`) ?? 0) / Number(n)) * 100) : 0)),
+    };
+  });
+}
+
+export const ratio = (a: number, b: number) => (b > 0 ? Math.round((a / b) * 100) : 0);

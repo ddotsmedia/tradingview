@@ -64,3 +64,32 @@ describe("dashboard helpers", () => {
     expect(rangeOf("x")).toBe("30d");
   });
 });
+
+import { KERALA, cohortMatrix, heatLevel, keralaDistrict, ratio } from "@/lib/admin-utils";
+describe("analytics helpers", () => {
+  it("has all 14 Kerala districts on unique tiles", () => {
+    expect(KERALA).toHaveLength(14);
+    expect(new Set(KERALA.map(([, , c, r]) => `${c},${r}`)).size).toBe(14);
+  });
+  it("normalises district names and aliases", () => {
+    expect(keralaDistrict(" kozhikode ")).toBe("Kozhikode");
+    expect(keralaDistrict("Calicut")).toBe("Kozhikode");
+    expect(keralaDistrict("Kochi")).toBe("Ernakulam");
+    expect(keralaDistrict("Thrissur District")).toBe("Thrissur");
+    expect(keralaDistrict("Dubai")).toBeNull();
+    expect(keralaDistrict("")).toBeNull();
+  });
+  it("heatLevel buckets 0..4", () => {
+    expect([0, 1, 25, 26, 100].map((v) => heatLevel(v, 100))).toEqual([0, 1, 1, 2, 4]);
+    expect(heatLevel(5, 0)).toBe(0);
+  });
+  it("cohortMatrix: % per week, null for future weeks", () => {
+    const now = new Date("2026-12-03T00:00:00Z");
+    const m = cohortMatrix([{ cohort: "2026-11-23", n: 10 }, { cohort: "2026-11-30", n: 4 }], [
+      { cohort: "2026-11-23", wk: 0, n: 8 }, { cohort: "2026-11-23", wk: 1, n: 3 }, { cohort: "2026-11-30", wk: 0, n: 2 },
+    ], 3, now);
+    expect(m[0]).toEqual({ cohort: "2026-11-23", size: 10, cells: [80, 30, null] });
+    expect(m[1]).toEqual({ cohort: "2026-11-30", size: 4, cells: [50, null, null] });
+  });
+  it("ratio", () => { expect(ratio(1, 4)).toBe(25); expect(ratio(1, 0)).toBe(0); });
+});

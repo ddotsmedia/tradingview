@@ -4,13 +4,13 @@ import { Icon } from "./icons";
 
 // Server-rendered dashboard pieces. Hover tooltips are CSS (data-tip), so no client JS.
 
-export function Kpi({ label, value, delta, spark, href, hint, suffix }: {
-  label: string; value: number | string; delta?: number | null; spark?: number[]; href?: string; hint?: string; suffix?: string;
+export function Kpi({ label, value, delta, spark, href, hint, suffix, icon }: {
+  icon?: string; label: string; value: number | string; delta?: number | null; spark?: number[]; href?: string; hint?: string; suffix?: string;
 }) {
   const up = (delta ?? 0) >= 0;
   const body = (
     <>
-      <p className="ad-kpi-l">{label}</p>
+      <p className="ad-kpi-l">{icon && <span className="ad-kpi-i"><Icon name={icon} size={15} /></span>}{label}</p>
       <div className="ad-kpi-v"><b className="num">{value}{suffix}</b>
         {delta !== undefined && (delta === null
           ? <span className="ad-delta mute">new</span>

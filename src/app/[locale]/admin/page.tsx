@@ -5,7 +5,9 @@ import { db } from "@/db";
 import { auditLog, certificates, contestEntries, contests, lessonProgress, liveSessions, prices, quizAttempts, users } from "@/db/schema";
 import { Link } from "@/i18n/routing";
 import { adminPage } from "@/lib/admin";
-import { RANGES, fillDays, pctDelta, rangeOf } from "@/lib/admin-utils";
+import { EVENTS, istDay } from "@/lib/admin-sql";
+import { Icon } from "@/components/admin/icons";
+import { RANGES, fillDays, keralaDistrict, pctDelta, rangeOf } from "@/lib/admin-utils";
 import { Card, Columns, Funnel, HBars, Kpi, Split } from "@/components/admin/charts";
 import { LineChart } from "@/components/admin/LineChart";
 import { Pill, fmt } from "@/components/admin/ui";
@@ -13,7 +15,6 @@ import { Pill, fmt } from "@/components/admin/ui";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Admin", robots: { index: false } };
 
-const istDay = (col: Column) => sql<string>`to_char((${col} at time zone 'Asia/Kolkata')::date, 'YYYY-MM-DD')`;
 
 export default async function AdminHome({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ range?: string }> }) {
   const { locale } = await params;
@@ -34,7 +35,7 @@ export default async function AdminHome({ params, searchParams }: { params: Prom
   const [
     usersTotal, newCur, newPrev, activeCur, activePrev, doneCur, donePrev, certCur, certPrev,
     passCur, passPrev, signupDays, activeDays, districts, langs, started, passedAny, certsAll, perModule,
-    recent, upcoming, log, contest, entries, px,
+    recent, upcoming, log, contest, entries, px, todayRes,
   ] = await Promise.all([
     n(d.select({ n: count() }).from(users)),
     n(d.select({ n: count() }).from(users).where(cur(users.createdAt))),
@@ -49,7 +50,7 @@ export default async function AdminHome({ params, searchParams }: { params: Prom
     passRate(prev(quizAttempts.at)),
     d.select({ d: istDay(users.createdAt), n: count() }).from(users).where(gte(users.createdAt, from)).groupBy(sql`1`),
     d.select({ d: istDay(lessonProgress.completedAt), n: countDistinct(lessonProgress.userId) }).from(lessonProgress).where(gte(lessonProgress.completedAt, from)).groupBy(sql`1`),
-    d.select({ label: sql<string>`coalesce(nullif(trim(${users.district}), ''), 'Not set')`, value: count() }).from(users).groupBy(sql`1`).orderBy(desc(count())).limit(7),
+    d.select({ d: users.district, n: count() }).from(users).groupBy(users.district),
     d.select({ l: users.locale, n: count() }).from(users).groupBy(users.locale),
     n(d.select({ n: countDistinct(lessonProgress.userId) }).from(lessonProgress)),
     n(d.select({ n: countDistinct(quizAttempts.userId) }).from(quizAttempts).where(eq(quizAttempts.passed, true))),
@@ -61,8 +62,19 @@ export default async function AdminHome({ params, searchParams }: { params: Prom
     d.select().from(contests).orderBy(desc(contests.startAt)).limit(1),
     n(d.select({ n: count() }).from(contestEntries)),
     d.select({ at: sql<string | null>`max(${prices.ts})` }).from(prices).where(isNotNull(prices.ts)),
+    d.execute(sql`select
+      (select count(*) from users where ${istDay(sql`created_at`)} = ${istDay(sql`now() at time zone 'UTC'`)})::int as signups,
+      (select count(distinct user_id) from ${EVENTS} e where ${istDay(sql`ts`)} = ${istDay(sql`now() at time zone 'UTC'`)})::int as active,
+      (select count(*) from lesson_progress where ${istDay(sql`completed_at`)} = ${istDay(sql`now() at time zone 'UTC'`)})::int as lessons`),
   ]);
 
+  // merge free-text districts (Kochi → Ernakulam, Calicut → Kozhikode…); non-Kerala → Other
+  const byDistrict = new Map<string, number>();
+  for (const r of districts) {
+    const k = keralaDistrict(r.d) ?? (r.d?.trim() ? "Other" : "Not set");
+    byDistrict.set(k, (byDistrict.get(k) ?? 0) + Number(r.n));
+  }
+  const topDistricts = [...byDistrict].sort((a, b) => b[1] - a[1]).slice(0, 7).map(([label, value]) => ({ label, value }));
   const signups = fillDays(signupDays, days, now);
   const active = fillDays(activeDays, days, now);
   const rate = (r: { a: number; p: number }[]) => (r[0]?.a ? Math.round((Number(r[0].p) / Number(r[0].a)) * 100) : 0);
@@ -72,12 +84,34 @@ export default async function AdminHome({ params, searchParams }: { params: Prom
   const lastPx = px[0]?.at ? new Date(px[0].at) : null;
   const pxOk = !!lastPx && Date.now() - lastPx.getTime() < 10 * 60000;
   const integrations = ["EMAIL_SERVER", "AUTH_GOOGLE_ID", "BUNNY_LIBRARY_ID", "WA_TOKEN", "TWELVE_KEY"].filter((k) => !!process.env[k]).length;
+  const td = (todayRes.rows[0] ?? {}) as { signups?: number; active?: number; lessons?: number };
+  const hour = Number(now.toLocaleString("en-GB", { hour: "numeric", hour12: false, timeZone: "Asia/Kolkata" }));
+  const greet = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
   const today = now.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" });
 
   return (
     <div className="ad-page">
+      <section className="ad-hero">
+        <div className="ad-hero-t">
+          <p className="ad-hero-k">{today} · IST</p>
+          <h1>{greet}</h1>
+          <p>Here&apos;s how Trade Route is doing today.</p>
+          <div className="ad-hero-cta">
+            <Link href="/admin/lessons" className="ad-hero-btn"><Icon name="lessons" size={16} />Add lesson</Link>
+            <Link href="/admin/live" className="ad-hero-btn"><Icon name="live" size={16} />Schedule session</Link>
+            <Link href="/admin/analytics" className="ad-hero-btn solid"><Icon name="studies" size={16} />Open analytics</Link>
+          </div>
+        </div>
+        <dl className="ad-hero-s">
+          <div><dt>Learners</dt><dd className="num">{usersTotal}</dd></div>
+          <div><dt>Joined today</dt><dd className="num">{Number(td.signups ?? 0)}</dd></div>
+          <div><dt>Active today</dt><dd className="num">{Number(td.active ?? 0)}</dd></div>
+          <div><dt>Lessons today</dt><dd className="num">{Number(td.lessons ?? 0)}</dd></div>
+        </dl>
+      </section>
+
       <div className="ad-head">
-        <div><h1>Dashboard</h1><p>{today} · IST</p></div>
+        <div><h2 className="ad-h2">Performance</h2><p>Compared with the previous {days} days</p></div>
         <nav className="ad-seg" aria-label="Date range">
           {(Object.keys(RANGES) as (keyof typeof RANGES)[]).map((k) => (
             <Link key={k} href={`/admin?range=${k}`} aria-current={k === range ? "true" : undefined}>{k === "7d" ? "7 days" : k === "30d" ? "30 days" : "90 days"}</Link>
@@ -86,11 +120,11 @@ export default async function AdminHome({ params, searchParams }: { params: Prom
       </div>
 
       <div className="ad-kpis">
-        <Kpi label="New sign-ups" value={newCur} delta={pctDelta(newCur, newPrev)} spark={signups.map((s) => s.n)} href="/admin/users" />
-        <Kpi label="Active learners" value={activeCur} delta={pctDelta(activeCur, activePrev)} spark={active.map((s) => s.n)} hint="completed ≥1 lesson" />
-        <Kpi label="Lessons completed" value={doneCur} delta={pctDelta(doneCur, donePrev)} />
-        <Kpi label="Quiz pass rate" value={pr} suffix="%" delta={pctDelta(pr, pp)} />
-        <Kpi label="Certificates issued" value={certCur} delta={pctDelta(certCur, certPrev)} href="/admin/certificates" />
+        <Kpi icon="users" label="New sign-ups" value={newCur} delta={pctDelta(newCur, newPrev)} spark={signups.map((s) => s.n)} href="/admin/users" />
+        <Kpi icon="system" label="Active learners" value={activeCur} delta={pctDelta(activeCur, activePrev)} spark={active.map((s) => s.n)} hint="completed ≥1 lesson" />
+        <Kpi icon="lessons" label="Lessons completed" value={doneCur} delta={pctDelta(doneCur, donePrev)} />
+        <Kpi icon="quizzes" label="Quiz pass rate" value={pr} suffix="%" delta={pctDelta(pr, pp)} />
+        <Kpi icon="certificates" label="Certificates issued" value={certCur} delta={pctDelta(certCur, certPrev)} href="/admin/certificates" />
       </div>
 
       <div className="ad-grid">
@@ -108,7 +142,7 @@ export default async function AdminHome({ params, searchParams }: { params: Prom
           <h3 className="ad-sub">Language</h3>
           <Split parts={[{ label: "Malayalam", value: ml, slot: 1 }, { label: "English", value: en, slot: 2 }]} />
           <h3 className="ad-sub" style={{ marginTop: 22 }}>Top districts</h3>
-          <HBars total={usersTotal} items={districts.map((r) => ({ label: r.label, value: Number(r.value) }))} />
+          <HBars total={usersTotal} items={topDistricts} />
         </Card>
 
         <Card title="Newest sign-ups" className="span-6" action={<Link href="/admin/users" className="ad-link">All users →</Link>}>

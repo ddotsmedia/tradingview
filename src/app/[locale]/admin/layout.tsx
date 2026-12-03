@@ -10,7 +10,7 @@ export default async function AdminLayout({ children, params }: { children: Reac
   try { s = await auth(); } catch { s = null; }
   const user = s?.user?.email ? { email: s.user.email, role: s.user.role } : null;
   const groups: NavGroup[] = [
-    ["Overview", [["/admin", "Dashboard", "dashboard"]]],
+    ["Overview", [["/admin", "Dashboard", "dashboard"], ["/admin/analytics", "Analytics", "studies"]]],
     ["Learning", [["/admin/lessons", "Lessons", "lessons"], ["/admin/quizzes", "Quizzes", "quizzes"], ["/admin/live", "Live sessions", "live"], ["/admin/studies", "Market studies", "studies"], ["/admin/certificates", "Certificates", "certificates"]]],
     ["People", [["/admin/users", "Users", "users"], ["/admin/mentors", "Mentors", "mentors"], ["/admin/announcements", "Announcements", "announcements"]]],
     ["Championship", [["/admin/contests", "Contests", "contests"], ...(flags().brokers ? [["/admin/brokers", "Brokers", "brokers"] as const] : [])]],
